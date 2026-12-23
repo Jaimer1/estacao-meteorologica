@@ -620,12 +620,7 @@
     }
 
     $('refresh-btn').addEventListener('click', init);
-    //$('settings-btn').addEventListener('click', () => {
-      $('proxy-url-input').value = proxyUrl;
-      $('demo-toggle').checked = demoMode;
-      $('settings-modal').classList.remove('hidden');
-      $('settings-modal').classList.add('flex');
-    });
+    //
     $('close-modal').addEventListener('click', () => {
       $('settings-modal').classList.add('hidden');
       $('settings-modal').classList.remove('flex');
