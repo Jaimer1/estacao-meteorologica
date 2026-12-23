@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="pt-PT" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Estação Meteorológica • Ecowitt HP2561</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            bg: '#09090b',
+            surface: '#121215',
+            border: '#27272a',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #09090b;
+      color: #f4f4f5;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+    .card {
+      background-color: #121215;
+      border: 1px solid #27272a;
+      border-radius: 1rem;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+    <!-- Cabeçalho -->
+    <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-800/80">
+      <div>
+        <div class="flex items-center gap-3">
+          <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-white">Estação Meteorológica</h1>
+          <span id="status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+            Modo Demo
+          </span>
+        </div>
+        <p class="text-xs sm:text-sm text-zinc-400 mt-1">
+          Ecowitt HP2561 • WH46D (CO₂ / Ar Interior) • WH57 (Raios)
+          <span id="last-updated" class="ml-2 text-zinc-500">• A aguardar leitura...</span>
+        </p>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="refresh-btn" title="Atualizar agora" class="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:border-zinc-700 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </button>
+        <button id="settings-btn" title="Configurar Proxy" class="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:border-zinc-700 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Linha Principal: Exterior -->
+    <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- Temperatura Exterior -->
+      <div class="card p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between text-zinc-400 text-xs uppercase tracking-wider">
+          <span>Exterior</span>
+          <span>Temp / Hum</span>
+        </div>
+        <div class="mt-3 flex items-baseline gap-2">
+          <span id="out-temp" class="text-4xl font-light tracking-tight text-white">--</span>
+          <span class="text-lg text-zinc-400">°C</span>
+        </div>
+        <div class="mt-4 pt-3 border-t border-zinc-800/80 grid grid-cols-3 gap-2 text-xs">
+          <div>
+            <span class="text-zinc-500 block">Humidade</span>
+            <span id="out-hum" class="text-zinc-200 font-medium">--%</span>
+          </div>
+          <div>
+            <span class="text-zinc-500 block">Sensação</span>
+            <span id="out-feels" class="text-zinc-200 font-medium">--°C</span>
+          </div>
+          <div>
+            <span class="text-zinc-500 block">Orvalho</span>
+            <span id="out-dew" class="text-zinc-200 font-medium">--°C</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vento com Bússola SVG -->
+      <div class="card p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between text-zinc-400 text-xs uppercase tracking-wider">
+          <span>Vento</span>
+          <span id="wind-dir-label">--°</span>
+        </div>
+        <div class="mt-2 flex items-center justify-between">
+          <div>
+            <div class="flex items-baseline gap-1.5">
+              <span id="wind-speed" class="text-3xl font-light tracking-tight text-white">--</span>
+              <span class="text-sm text-zinc-400">km/h</span>
+            </div>
+            <p class="text-xs text-zinc-400 mt-1">Rajada: <span id="wind-gust" class="text-zinc-200 font-medium">-- km/h</span></p>
+          </div>
+          <!-- Bússola -->
+          <div class="relative w-16 h-16 flex items-center justify-center rounded-full border border-zinc-800 bg-zinc-900/60">
+            <span class="absolute top-0.5 text-[8px] text-zinc-500">N</span>
+            <span class="absolute bottom-0.5 text-[8px] text-zinc-500">S</span>
+            <span class="absolute left-1 text-[8px] text-zinc-500">O</span>
+            <span class="absolute right-1 text-[8px] text-zinc-500">E</span>
+            <svg id="wind-arrow" class="w-6 h-6 text-emerald-400 transition-transform duration-700" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2L19 21l-7-4-7 4L12 2z" />
+            </svg>
+          </div>
+        </div>
+        <div class="mt-3 pt-3 border-t border-zinc-800/80 flex justify-between text-xs">
+          <span class="text-zinc-500">Rajada Máx. Dia</span>
+          <span id="wind-max-daily" class="text-zinc-200 font-medium">-- km/h</span>
+        </div>
+      </div>
+
+      <!-- Precipitação -->
+      <div class="card p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between text-zinc-400 text-xs uppercase tracking-wider">
+          <span>Precipitação</span>
+          <span>Pluviómetro</span>
+        </div>
+        <div class="mt-3 flex items-baseline gap-2">
+          <span id="rain-rate" class="text-4xl font-light tracking-tight text-white">--</span>
+          <span class="text-sm text-zinc-400">mm/h</span>
+        </div>
+        <div class="mt-4 pt-3 border-t border-zinc-800/80 grid grid-cols-3 gap-2 text-xs">
+          <div>
+            <span class="text-zinc-500 block">Hoje</span>
+            <span id="rain-daily" class="text-zinc-200 font-medium">-- mm</span>
+          </div>
+          <div>
+            <span class="text-zinc-500 block">Semana</span>
+            <span id="rain-weekly" class="text-zinc-200 font-medium">-- mm</span>
+          </div>
+          <div>
+            <span class="text-zinc-500 block">Mês</span>
+            <span id="rain-monthly" class="text-zinc-200 font-medium">-- mm</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pressão, UV e Radiação Solar -->
+      <div class="card p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between text-zinc-400 text-xs uppercase tracking-wider">
+          <span>Atmosfera & Sol</span>
+          <span>HP2561</span>
+        </div>
+        <div class="mt-3 flex items-baseline gap-2">
+          <span id="pressure-rel" class="text-3xl font-light tracking-tight text-white">--</span>
+          <span class="text-sm text-zinc-400">hPa</span>
+        </div>
+        <div class="mt-4 pt-3 border-t border-zinc-800/80 grid grid-cols-2 gap-3 text-xs">
+          <div>
+            <span class="text-zinc-500 block">Índice UV</span>
+            <span id="uv-index" class="text-zinc-200 font-medium">--</span>
+          </div>
+          <div>
+            <span class="text-zinc-500 block">Radiação Solar</span>
+            <span id="solar-rad" class="text-zinc-200 font-medium">-- W/m²</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Linha Secundária: Sensores Dedicados (WH46D & WH57) -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <!-- WH46D: Qualidade do Ar Interior e CO2 -->
+      <div class="card p-5">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-sm font-medium text-white">Qualidade do Ar Interior</h2>
+            <p class="text-xs text-zinc-500">Sensor WH46D • CO₂ & Partículas</p>
+          </div>
+          <span id="co2-badge" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Ótimo</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div class="p-3 rounded-xl bg-zinc-900/60 border border-zinc-800/60">
+            <span class="text-[11px] text-zinc-500 block">CO₂</span>
+            <span id="in-co2" class="text-xl font-medium text-white">--</span>
+            <span class="text-[11px] text-zinc-400">ppm</span>
+          </div>
+          <div class="p-3 rounded-xl bg-zinc-900/60 border border-zinc-800/60">
+            <span class="text-[11px] text-zinc-500 block">PM2.5</span>
+            <span id="in-pm25" class="text-xl font-medium text-white">--</span>
+            <span class="text-[11px] text-zinc-400">µg/m³</span>
+          </div>
+          <div class="p-3 rounded-xl bg-zinc-900/60 border border-zinc-800/60">
+            <span class="text-[11px] text-zinc-500 block">Temp. Int.</span>
+            <span id="in-temp" class="text-xl font-medium text-white">--</span>
+            <span class="text-[11px] text-zinc-400">°C</span>
+          </div>
+          <div class="p-3 rounded-xl bg-zinc-900/60 border border-zinc-800/60">
+            <span class="text-[11px] text-zinc-500 block">Hum. Int.</span>
+            <span id="in-hum" class="text-xl font-medium text-white">--</span>
+            <span class="text-[11px] text-zinc-400">%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- WH57: Detetor de Raios -->
+      <div class="card p-5">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-sm font-medium text-white">Deteção de Trovoadas</h2>
+            <p class="text-xs text-zinc-500">Sensor WH57 • Raios</p>
+          </div>
+          <span class="text-xs text-zinc-500" id="lightning-status">Sem atividade recente</span>
+        </div>
+        <div class="grid grid-cols-3 gap-4">
+          <div class="p-3 rounded-xl bg-zinc-900/60 border border-zinc-800/60">
+            <span class="text-[11px] text-zinc-500 block">Descargas (Dia)</span>
+            <span id="lightning-count" class="text-xl font-medium text-white">--</span>
+          </div>
+          <div class="p-3 rounded-xl bg-zinc-900/60 border border-zinc-800/60">
+            <span class="text-[11px] text-zinc-500 block">Distância</span>
+            <span id="lightning-dist" class="text-xl font-medium text-white">--</span>
+            <span class="text-[11px] text-zinc-400">km</span>
+          </div>
+          <div class="p-3 rounded-xl bg-zinc-900/60 border border-zinc-800/60">
+            <span class="text-[11px] text-zinc-500 block">Último Raio</span>
+            <span id="lightning-time" class="text-sm font-medium text-zinc-200 mt-1 block">--</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Gráficos das últimas 24h -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="card p-5">
+        <h3 class="text-sm font-medium text-white mb-1">Temperatura Exterior & Interior (24h)</h3>
+        <p class="text-xs text-zinc-500 mb-4">Evolução em °C</p>
+        <div class="h-56">
+          <canvas id="tempChart"></canvas>
+        </div>
+      </div>
+      <div class="card p-5">
+        <h3 class="text-sm font-medium text-white mb-1">CO₂ Interior (24h)</h3>
+        <p class="text-xs text-zinc-500 mb-4">Níveis em ppm (WH46D)</p>
+        <div class="h-56">
+          <canvas id="co2Chart"></canvas>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Modal de Definições (Proxy URL) -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="card w-full max-w-md p-6 space-y-5 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-medium text-white">Definições da Ligação</h2>
+        <button id="close-modal" class="text-zinc-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label for="proxy-url-input" class="block text-xs font-medium text-zinc-300 mb-1.5">URL do Proxy Cloudflare Workers</label>
+          <input id="proxy-url-input" type="url" placeholder="https://ecowitt-proxy.o-teu-utilizador.workers.dev" class="w-full px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-700 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          <p class="text-[11px] text-zinc-500 mt-1.5">
+            O site liga diretamente ao teu Worker sem expor a tua Application Key ou API Key ao público.
+          </p>
+        </div>
+
+        <label class="flex items-center gap-3 cursor-pointer select-none pt-1">
+          <input id="demo-toggle" type="checkbox" class="w-4 h-4 rounded accent-emerald-500 bg-zinc-900 border-zinc-700" />
+          <span class="text-sm text-zinc-300">Ativar Modo Demonstração (dados simulados)</span>
+        </label>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t border-zinc-800">
+        <button id="save-settings" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium transition">
+          Guardar e Atualizar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURAÇÃO PRINCIPAL
+    // Substitui pelo endereço real do teu Cloudflare Worker:
+    const DEFAULT_PROXY_URL = "https://ecowitt-proxy.o-teu-utilizador.workers.dev";
+    // =========================================================================
+
+    let proxyUrl = localStorage.getItem('ecowitt_proxy_url') || DEFAULT_PROXY_URL;
+    let demoMode = localStorage.getItem('ecowitt_demo_mode') === 'true';
+
+    let tempChartInstance = null;
+    let co2ChartInstance = null;
+
+    // Helpers de DOM
+    const $ = (id) => document.getElementById(id);
+
+    function setStatus(type, text) {
+      const badge = $('status-badge');
+      if (type === 'live') {
+        badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>${text}`;
+      } else if (type === 'error') {
+        badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-500/10 text-red-400 border border-red-500/20";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-red-400"></span>${text}`;
+      } else {
+        badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>${text}`;
+      }
+    }
+
+    function updateCo2Badge(ppm) {
+      const badge = $('co2-badge');
+      if (ppm === null || isNaN(ppm)) return;
+      if (ppm < 800) {
+        badge.textContent = "Ótimo";
+        badge.className = "px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20";
+      } else if (ppm < 1200) {
+        badge.textContent = "Moderado";
+        badge.className = "px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20";
+      } else {
+        badge.textContent = "Ventilar";
+        badge.className = "px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-500/10 text-red-400 border border-red-500/20";
+      }
+    }
+
+    function degToCompass(deg) {
+      const dirs = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSO', 'SO', 'OSO', 'O', 'ONO', 'NO', 'NNO'];
+      return dirs[Math.round(deg / 22.5) % 16];
+    }
+
+    function renderCharts(labels, outTemps, inTemps, co2Vals) {
+      const commonOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { labels: { color: '#a1a1aa', boxWidth: 10, font: { size: 11 } } }
+        },
+        scales: {
+          x: { grid: { color: '#27272a' }, ticks: { color: '#71717a', maxTicksLimit: 8 } },
+          y: { grid: { color: '#27272a' }, ticks: { color: '#71717a' } }
+        }
+      };
+
+      if (tempChartInstance) tempChartInstance.destroy();
+      tempChartInstance = new Chart($('tempChart'), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Exterior (°C)', data: outTemps, borderColor: '#34d399', backgroundColor: 'rgba(52,211,153,0.08)', fill: true, tension: 0.35, pointRadius: 0 },
+            { label: 'Interior (°C)', data: inTemps, borderColor: '#60a5fa', tension: 0.35, pointRadius: 0 }
+          ]
+        },
+        options: commonOptions
+      });
+
+      if (co2ChartInstance) co2ChartInstance.destroy();
+      co2ChartInstance = new Chart($('co2Chart'), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            { label: 'CO₂ (ppm)', data: co2Vals, borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,0.08)', fill: true, tension: 0.35, pointRadius: 0 }
+          ]
+        },
+        options: commonOptions
+      });
+    }
+
+    function loadDemoData() {
+      setStatus('demo', 'Modo Demo');
+      $('out-temp').textContent = '14.2';
+      $('out-hum').textContent = '76%';
+      $('out-feels').textContent = '13.5°C';
+      $('out-dew').textContent = '10.0°C';
+      $('wind-speed').textContent = '11.4';
+      $('wind-gust').textContent = '18.2 km/h';
+      $('wind-max-daily').textContent = '26.5 km/h';
+      $('wind-dir-label').textContent = '315° NO';
+      $('wind-arrow').style.transform = 'rotate(315deg)';
+      $('rain-rate').textContent = '0.0';
+      $('rain-daily').textContent = '1.2 mm';
+      $('rain-weekly').textContent = '8.4 mm';
+      $('rain-monthly').textContent = '42.6 mm';
+      $('pressure-rel').textContent = '1019.4';
+      $('uv-index').textContent = '0';
+      $('solar-rad').textContent = '0 W/m²';
+      $('in-co2').textContent = '640';
+      updateCo2Badge(640);
+      $('in-pm25').textContent = '4.2';
+      $('in-temp').textContent = '19.8';
+      $('in-hum').textContent = '54';
+      $('lightning-count').textContent = '0';
+      $('lightning-dist').textContent = '--';
+      $('lightning-time').textContent = 'Sem registo';
+      $('last-updated').textContent = '• Dados simulados';
+
+      const labels = Array.from({ length: 24 }, (_, i) => `${String(i).padStart(2, '0')}:00`);
+      const outTemps = labels.map((_, i) => +(11 + Math.sin((i - 8) / 3.8) * 3.5).toFixed(1));
+      const inTemps = labels.map((_, i) => +(19 + Math.sin((i - 10) / 4.2) * 0.8).toFixed(1));
+      const co2Vals = labels.map((_, i) => Math.round(580 + Math.sin(i / 3) * 110));
+      renderCharts(labels, outTemps, inTemps, co2Vals);
+    }
+
+    async function fetchLiveData() {
+      const cleanUrl = proxyUrl.replace(/\/+$/, '');
+      if (!cleanUrl || cleanUrl.includes('o-teu-utilizador')) {
+        loadDemoData();
+        return;
+      }
+
+      try {
+        // 1. Tempo Real via Proxy Cloudflare Workers
+        const rtRes = await fetch(`${cleanUrl}/?type=real_time`);
+        if (!rtRes.ok) throw new Error(`HTTP ${rtRes.status}`);
+        const rtJson = await rtRes.json();
+        const d = rtJson.data;
+        if (!d) throw new Error('Resposta inválida do proxy');
+
+        setStatus('live', 'Ao Vivo');
+
+        // Exterior
+        if (d.outdoor) {
+          const tF = parseFloat(d.outdoor.temperature?.value);
+          $('out-temp').textContent = !isNaN(tF) ? ((tF - 32) * 5 / 9).toFixed(1) : '--';
+          $('out-hum').textContent = d.outdoor.humidity?.value ? `${d.outdoor.humidity.value}%` : '--%';
+          const feelsF = parseFloat(d.outdoor.feels_like?.value);
+          $('out-feels').textContent = !isNaN(feelsF) ? `${((feelsF - 32) * 5 / 9).toFixed(1)}°C` : '--°C';
+          const dewF = parseFloat(d.outdoor.dew_point?.value);
+          $('out-dew').textContent = !isNaN(dewF) ? `${((dewF - 32) * 5 / 9).toFixed(1)}°C` : '--°C';
+        }
+
+        // Vento
+        if (d.wind) {
+          const ws = parseFloat(d.wind.wind_speed?.value);
+          const wg = parseFloat(d.wind.wind_gust?.value);
+          const wd = parseFloat(d.wind.wind_direction?.value);
+          $('wind-speed').textContent = !isNaN(ws) ? (ws * 1.60934).toFixed(1) : '--';
+          $('wind-gust').textContent = !isNaN(wg) ? `${(wg * 1.60934).toFixed(1)} km/h` : '-- km/h';
+          if (!isNaN(wd)) {
+            $('wind-dir-label').textContent = `${wd}° ${degToCompass(wd)}`;
+            $('wind-arrow').style.transform = `rotate(${wd}deg)`;
+          }
+        }
+
+        // Precipitação
+        if (d.rainfall) {
+          const toMm = (v) => (!isNaN(parseFloat(v)) ? (parseFloat(v) * 25.4).toFixed(1) : '--');
+          $('rain-rate').textContent = toMm(d.rainfall.rain_rate?.value);
+          $('rain-daily').textContent = `${toMm(d.rainfall.daily?.value)} mm`;
+          $('rain-weekly').textContent = `${toMm(d.rainfall.weekly?.value)} mm`;
+          $('rain-monthly').textContent = `${toMm(d.rainfall.monthly?.value)} mm`;
+        }
+
+        // Pressão & Solar
+        if (d.pressure) {
+          const p = parseFloat(d.pressure.relative?.value);
+          $('pressure-rel').textContent = !isNaN(p) ? (p * 33.8639).toFixed(1) : '--';
+        }
+        if (d.solar_and_uvi) {
+          $('uv-index').textContent = d.solar_and_uvi.uvi?.value ?? '--';
+          $('solar-rad').textContent = d.solar_and_uvi.solar?.value ? `${d.solar_and_uvi.solar.value} W/m²` : '-- W/m²';
+        }
+
+        // Interior & WH46D (CO2 / PM2.5)
+        if (d.indoor) {
+          const inF = parseFloat(d.indoor.temperature?.value);
+          $('in-temp').textContent = !isNaN(inF) ? ((inF - 32) * 5 / 9).toFixed(1) : '--';
+          $('in-hum').textContent = d.indoor.humidity?.value ?? '--';
+        }
+        if (d.indoor_co2) {
+          const co2 = parseInt(d.indoor_co2.co2?.value, 10);
+          $('in-co2').textContent = !isNaN(co2) ? co2 : '--';
+          updateCo2Badge(co2);
+        }
+        if (d.pm25_ch1) {
+          $('in-pm25').textContent = d.pm25_ch1.pm25?.value ?? '--';
+        }
+
+        // WH57 (Raios)
+        if (d.lightning) {
+          const count = d.lightning.count?.value ?? '0';
+          const dist = d.lightning.distance?.value;
+          const time = d.lightning.time?.value;
+          $('lightning-count').textContent = count;
+          $('lightning-dist').textContent = dist ? dist : '--';
+          if (time && time !== '0') {
+            const dt = new Date(parseInt(time, 10) * 1000);
+            $('lightning-time').textContent = dt.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+            $('lightning-status').textContent = 'Atividade detetada';
+          } else {
+            $('lightning-time').textContent = 'Sem registo';
+            $('lightning-status').textContent = 'Sem atividade recente';
+          }
+        }
+
+        $('last-updated').textContent = `• Atualizado às ${new Date().toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}`;
+
+        // 2. Histórico das últimas 24h via Proxy
+        const now = new Date();
+        const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+        const fmt = (dt) => dt.toISOString().slice(0, 19).replace('T', ' ');
+        const histRes = await fetch(`${cleanUrl}/?type=history&start_date=${encodeURIComponent(fmt(yesterday))}&end_date=${encodeURIComponent(fmt(now))}`);
+        if (histRes.ok) {
+          const histJson = await histRes.json();
+          const h = histJson.data;
+          if (h?.outdoor?.temperature?.list) {
+            const tempList = h.outdoor.temperature.list;
+            const inList = h.indoor?.temperature?.list || {};
+            const co2List = h.indoor_co2?.co2?.list || {};
+            const timestamps = Object.keys(tempList).sort();
+            const labels = timestamps.map(ts => new Date(parseInt(ts, 10) * 1000).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' }));
+            const outTemps = timestamps.map(ts => ((parseFloat(tempList[ts]) - 32) * 5 / 9).toFixed(1));
+            const inTemps = timestamps.map(ts => inList[ts] ? ((parseFloat(inList[ts]) - 32) * 5 / 9).toFixed(1) : null);
+            const co2Vals = timestamps.map(ts => co2List[ts] ? parseInt(co2List[ts], 10) : null);
+            renderCharts(labels, outTemps, inTemps, co2Vals);
+          }
+        }
+      } catch (err) {
+        console.error(err);
+        setStatus('error', 'Erro no Proxy');
+        $('last-updated').textContent = '• Falha ao ler dados';
+      }
+    }
+
+    function init() {
+      if (demoMode) {
+        loadDemoData();
+      } else {
+        fetchLiveData();
+      }
+    }
+
+    // Eventos UI
+    $('refresh-btn').addEventListener('click', init);
+    $('settings-btn').addEventListener('click', () => {
+      $('proxy-url-input').value = proxyUrl;
+      $('demo-toggle').checked = demoMode;
+      $('settings-modal').classList.remove('hidden');
+      $('settings-modal').classList.add('flex');
+    });
+    $('close-modal').addEventListener('click', () => {
+      $('settings-modal').classList.add('hidden');
+      $('settings-modal').classList.remove('flex');
+    });
+    $('save-settings').addEventListener('click', () => {
+      proxyUrl = $('proxy-url-input').value.trim();
+      demoMode = $('demo-toggle').checked;
+      localStorage.setItem('ecowitt_proxy_url', proxyUrl);
+      localStorage.setItem('ecowitt_demo_mode', demoMode);
+      $('settings-modal').classList.add('hidden');
+      $('settings-modal').classList.remove('flex');
+      init();
+    });
+
+    // Atualiza automaticamente a cada 5 minutos
+    init();
+    setInterval(init, 5 * 60 * 1000);
+  </script>
+</body>
+</html>
