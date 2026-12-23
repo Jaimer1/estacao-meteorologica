@@ -152,7 +152,7 @@
         </div>
       </div>
 
-      <!-- Pressão, UV, Radiação Solar, Nascer/Pôr do Sol e Fase da Lua -->
+      <!-- Pressão, UV, Radiação Solar, Nascer/Pôr do Sol, Duração do Dia, Golden Hour e Fase da Lua -->
       <div class="card p-5 flex flex-col justify-between">
         <div class="flex items-center justify-between text-zinc-400 text-xs uppercase tracking-wider">
           <span>Atmosfera & Sol</span>
@@ -178,6 +178,20 @@
           <div>
             <span class="text-zinc-500 block">Pôr do Sol</span>
             <span id="sunset-time" class="text-orange-400 font-medium">--:--</span>
+          </div>
+          <div class="col-span-2 flex items-center justify-between">
+            <span class="text-zinc-500">Duração do Dia</span>
+            <span id="day-length" class="text-zinc-200 font-medium">--h --m</span>
+          </div>
+          <div class="col-span-2 pt-2 border-t border-zinc-800/60 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-zinc-500">Golden Hour (Manhã)</span>
+              <span id="golden-morning" class="text-amber-300/90 font-medium">--:-- – --:--</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-zinc-500">Golden Hour (Tarde)</span>
+              <span id="golden-evening" class="text-orange-300/90 font-medium">--:-- – --:--</span>
+            </div>
           </div>
           <div class="col-span-2 pt-2 border-t border-zinc-800/60 flex items-center justify-between">
             <span class="text-zinc-500">Fase da Lua</span>
@@ -325,7 +339,7 @@
 
   <script>
     const PROXY_URL = "https://ecowitt-proxy.jaime-reis19.workers.dev";
-    // Coordenadas locais (Figueira da Foz) para cálculo do nascer e pôr do sol
+    // Coordenadas locais (Figueira da Foz) para cálculo do nascer, pôr do sol, duração do dia e golden hour
     const STATION_LAT = 40.15;
     const STATION_LNG = -8.86;
 
@@ -343,7 +357,7 @@
 
     const $ = (id) => document.getElementById(id);
 
-    // Cálculo astronómico simples do nascer e pôr do sol (sem APIs externas)
+    // Cálculo astronómico simples do nascer/pôr do sol, duração do dia e Golden Hour (sem APIs externas)
     function calcSunTimes(date, lat, lng) {
       const rad = Math.PI / 180;
       const deg = 180 / Math.PI;
@@ -352,8 +366,8 @@
       const N = Math.floor(diff / 86400000);
       const lngHour = lng / 15;
 
-      function compute(isSunrise) {
-        const t = N + ((isSunrise ? 6 : 18) - lngHour) / 24;
+      function computeDate(isMorning, zenith = 90.833) {
+        const t = N + ((isMorning ? 6 : 18) - lngHour) / 24;
         const M = (0.9856 * t) - 3.289;
         let L = M + (1.916 * Math.sin(M * rad)) + (0.020 * Math.sin(2 * M * rad)) + 282.634;
         L = (L + 360) % 360;
@@ -364,17 +378,39 @@
         RA = (RA + (Lquad - RAquad)) / 15;
         const sinDec = 0.39782 * Math.sin(L * rad);
         const cosDec = Math.cos(Math.asin(sinDec));
-        const cosH = (Math.cos(90.833 * rad) - (sinDec * Math.sin(lat * rad))) / (cosDec * Math.cos(lat * rad));
+        const cosH = (Math.cos(zenith * rad) - (sinDec * Math.sin(lat * rad))) / (cosDec * Math.cos(lat * rad));
         if (cosH > 1 || cosH < -1) return null;
-        let H = isSunrise ? 360 - deg * Math.acos(cosH) : deg * Math.acos(cosH);
+        let H = isMorning ? 360 - deg * Math.acos(cosH) : deg * Math.acos(cosH);
         H /= 15;
         const T = H + RA - (0.06571 * t) - 6.622;
         const UT = (T - lngHour + 24) % 24;
-        const dt = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), Math.floor(UT), Math.round((UT % 1) * 60)));
-        return dt.toLocaleTimeString('pt-PT', { timeZone: 'Europe/Lisbon', hour: '2-digit', minute: '2-digit' });
+        return new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), Math.floor(UT), Math.round((UT % 1) * 60)));
       }
 
-      return { sunrise: compute(true) || '--:--', sunset: compute(false) || '--:--' };
+      const formatTime = (dt) => dt
+        ? dt.toLocaleTimeString('pt-PT', { timeZone: 'Europe/Lisbon', hour: '2-digit', minute: '2-digit' })
+        : '--:--';
+
+      const sunriseDt = computeDate(true, 90.833);
+      const sunsetDt = computeDate(false, 90.833);
+      const goldenMorningEndDt = computeDate(true, 84);
+      const goldenEveningStartDt = computeDate(false, 84);
+
+      let dayLength = '--h --m';
+      if (sunriseDt && sunsetDt) {
+        const diffMinutes = Math.round((sunsetDt.getTime() - sunriseDt.getTime()) / 60000);
+        const hours = Math.floor(diffMinutes / 60);
+        const mins = diffMinutes % 60;
+        dayLength = `${String(hours).padStart(2, '0')}h ${String(mins).padStart(2, '0')}m`;
+      }
+
+      return {
+        sunrise: formatTime(sunriseDt),
+        sunset: formatTime(sunsetDt),
+        dayLength,
+        goldenMorningEnd: formatTime(goldenMorningEndDt),
+        goldenEveningStart: formatTime(goldenEveningStartDt)
+      };
     }
 
     // Cálculo da fase da lua atual (sem APIs externas)
@@ -401,9 +437,12 @@
 
     function updateSunAndMoon() {
       const now = new Date();
-      const { sunrise, sunset } = calcSunTimes(now, STATION_LAT, STATION_LNG);
+      const { sunrise, sunset, dayLength, goldenMorningEnd, goldenEveningStart } = calcSunTimes(now, STATION_LAT, STATION_LNG);
       $('sunrise-time').textContent = sunrise;
       $('sunset-time').textContent = sunset;
+      $('day-length').textContent = dayLength;
+      $('golden-morning').textContent = `${sunrise} – ${goldenMorningEnd}`;
+      $('golden-evening').textContent = `${goldenEveningStart} – ${sunset}`;
       $('moon-phase').textContent = getMoonPhase(now);
     }
 
