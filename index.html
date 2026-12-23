@@ -177,58 +177,73 @@
     </section>
 
     <!-- Linha Secundária: Sensores Dedicados (WH46D & WH57) -->
-    <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-      <!-- WH46D: Qualidade do Ar Interior e CO2 -->
-      <div class="card p-5">
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <!-- WH46D: Qualidade do Ar Interior, CO2 e Partículas -->
+      <div class="card p-5 lg:col-span-2">
         <div class="flex items-center justify-between mb-4">
           <div>
             <h2 class="text-sm font-medium text-white">Qualidade do Ar Interior</h2>
-            <p class="text-xs text-zinc-500">Sensor WH46D • CO₂ & Partículas</p>
+            <p class="text-xs text-zinc-500">Sensor WH46D • CO₂ & Partículas (PM1.0 / PM2.5 / PM4.0 / PM10)</p>
           </div>
           <span id="co2-badge" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Ótimo</span>
         </div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
           <div class="p-3 rounded-xl bg-zinc-900/60 border border-zinc-800/60">
             <span class="text-[11px] text-zinc-500 block">CO₂</span>
             <span id="in-co2" class="text-xl font-medium text-white">--</span>
-            <span class="text-[11px] text-zinc-400">ppm</span>
+            <span class="text-[10px] text-zinc-400 block">ppm</span>
+          </div>
+          <div class="p-3 rounded-xl bg-zinc-900/60 border border-zinc-800/60">
+            <span class="text-[11px] text-zinc-500 block">PM1.0</span>
+            <span id="in-pm1" class="text-xl font-medium text-white">--</span>
+            <span class="text-[10px] text-zinc-400 block">µg/m³</span>
           </div>
           <div class="p-3 rounded-xl bg-zinc-900/60 border border-zinc-800/60">
             <span class="text-[11px] text-zinc-500 block">PM2.5</span>
             <span id="in-pm25" class="text-xl font-medium text-white">--</span>
-            <span class="text-[11px] text-zinc-400">µg/m³</span>
+            <span class="text-[10px] text-zinc-400 block">µg/m³</span>
+          </div>
+          <div class="p-3 rounded-xl bg-zinc-900/60 border border-zinc-800/60">
+            <span class="text-[11px] text-zinc-500 block">PM4.0</span>
+            <span id="in-pm4" class="text-xl font-medium text-white">--</span>
+            <span class="text-[10px] text-zinc-400 block">µg/m³</span>
+          </div>
+          <div class="p-3 rounded-xl bg-zinc-900/60 border border-zinc-800/60">
+            <span class="text-[11px] text-zinc-500 block">PM10</span>
+            <span id="in-pm10" class="text-xl font-medium text-white">--</span>
+            <span class="text-[10px] text-zinc-400 block">µg/m³</span>
           </div>
           <div class="p-3 rounded-xl bg-zinc-900/60 border border-zinc-800/60">
             <span class="text-[11px] text-zinc-500 block">Temp. Int.</span>
             <span id="in-temp" class="text-xl font-medium text-white">--</span>
-            <span class="text-[11px] text-zinc-400">°C</span>
+            <span class="text-[10px] text-zinc-400 block">°C</span>
           </div>
           <div class="p-3 rounded-xl bg-zinc-900/60 border border-zinc-800/60">
             <span class="text-[11px] text-zinc-500 block">Hum. Int.</span>
             <span id="in-hum" class="text-xl font-medium text-white">--</span>
-            <span class="text-[11px] text-zinc-400">%</span>
+            <span class="text-[10px] text-zinc-400 block">%</span>
           </div>
         </div>
       </div>
 
       <!-- WH57: Detetor de Raios -->
-      <div class="card p-5">
+      <div class="card p-5 flex flex-col justify-between">
         <div class="flex items-center justify-between mb-4">
           <div>
             <h2 class="text-sm font-medium text-white">Deteção de Trovoadas</h2>
             <p class="text-xs text-zinc-500">Sensor WH57 • Raios</p>
           </div>
-          <span class="text-xs text-zinc-500" id="lightning-status">Sem atividade recente</span>
+          <span class="text-xs text-zinc-500" id="lightning-status">Sem atividade</span>
         </div>
-        <div class="grid grid-cols-3 gap-4">
+        <div class="grid grid-cols-3 gap-3">
           <div class="p-3 rounded-xl bg-zinc-900/60 border border-zinc-800/60">
-            <span class="text-[11px] text-zinc-500 block">Descargas (Dia)</span>
+            <span class="text-[11px] text-zinc-500 block">Raios (Dia)</span>
             <span id="lightning-count" class="text-xl font-medium text-white">--</span>
           </div>
           <div class="p-3 rounded-xl bg-zinc-900/60 border border-zinc-800/60">
             <span class="text-[11px] text-zinc-500 block">Distância</span>
             <span id="lightning-dist" class="text-xl font-medium text-white">--</span>
-            <span class="text-[11px] text-zinc-400">km</span>
+            <span class="text-[10px] text-zinc-400 block">km</span>
           </div>
           <div class="p-3 rounded-xl bg-zinc-900/60 border border-zinc-800/60">
             <span class="text-[11px] text-zinc-500 block">Último Raio</span>
@@ -241,10 +256,10 @@
     <!-- Gráficos das últimas 24h -->
     <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
       <div class="card p-5">
-        <h3 class="text-sm font-medium text-white mb-1">Temperatura Exterior & Interior (24h)</h3>
-        <p class="text-xs text-zinc-500 mb-4">Evolução em °C</p>
+        <h3 class="text-sm font-medium text-white mb-1">Temperatura & Humidade Exterior (24h)</h3>
+        <p class="text-xs text-zinc-500 mb-4">Evolução em °C (esquerda) e % (direita)</p>
         <div class="h-56">
-          <canvas id="tempChart"></canvas>
+          <canvas id="tempHumChart"></canvas>
         </div>
       </div>
       <div class="card p-5">
@@ -293,16 +308,15 @@
     // =========================================================================
     // CONFIGURAÇÃO PRINCIPAL
     // Substitui pelo endereço real do teu Cloudflare Worker:
-    const DEFAULT_PROXY_URL = "https://ecowitt-proxy.jaime-reis19.workers.dev/";
+    const DEFAULT_PROXY_URL = "https://ecowitt-proxy.o-teu-utilizador.workers.dev";
     // =========================================================================
 
     let proxyUrl = localStorage.getItem('ecowitt_proxy_url') || DEFAULT_PROXY_URL;
     let demoMode = localStorage.getItem('ecowitt_demo_mode') === 'true';
 
-    let tempChartInstance = null;
+    let tempHumChartInstance = null;
     let co2ChartInstance = null;
 
-    // Helpers de DOM
     const $ = (id) => document.getElementById(id);
 
     function setStatus(type, text) {
@@ -339,30 +353,67 @@
       return dirs[Math.round(deg / 22.5) % 16];
     }
 
-    function renderCharts(labels, outTemps, inTemps, co2Vals) {
-      const commonOptions = {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { labels: { color: '#a1a1aa', boxWidth: 10, font: { size: 11 } } }
-        },
-        scales: {
-          x: { grid: { color: '#27272a' }, ticks: { color: '#71717a', maxTicksLimit: 8 } },
-          y: { grid: { color: '#27272a' }, ticks: { color: '#71717a' } }
-        }
-      };
+    // Helper para extrair o valor de sensores que podem variar de chave na API Ecowitt v3
+    function getFirstValue(...candidates) {
+      for (const c of candidates) {
+        if (c !== undefined && c !== null && c !== '') return c;
+      }
+      return null;
+    }
 
-      if (tempChartInstance) tempChartInstance.destroy();
-      tempChartInstance = new Chart($('tempChart'), {
+    function renderCharts(labels, outTemps, outHums, co2Vals) {
+      if (tempHumChartInstance) tempHumChartInstance.destroy();
+      tempHumChartInstance = new Chart($('tempHumChart'), {
         type: 'line',
         data: {
           labels,
           datasets: [
-            { label: 'Exterior (°C)', data: outTemps, borderColor: '#34d399', backgroundColor: 'rgba(52,211,153,0.08)', fill: true, tension: 0.35, pointRadius: 0 },
-            { label: 'Interior (°C)', data: inTemps, borderColor: '#60a5fa', tension: 0.35, pointRadius: 0 }
+            {
+              label: 'Temperatura Exterior (°C)',
+              data: outTemps,
+              borderColor: '#34d399',
+              backgroundColor: 'rgba(52,211,153,0.08)',
+              fill: true,
+              tension: 0.35,
+              pointRadius: 0,
+              yAxisID: 'yTemp'
+            },
+            {
+              label: 'Humidade Exterior (%)',
+              data: outHums,
+              borderColor: '#38bdf8',
+              borderDash: [4, 3],
+              tension: 0.35,
+              pointRadius: 0,
+              yAxisID: 'yHum'
+            }
           ]
         },
-        options: commonOptions
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { labels: { color: '#a1a1aa', boxWidth: 10, font: { size: 11 } } }
+          },
+          scales: {
+            x: { grid: { color: '#27272a' }, ticks: { color: '#71717a', maxTicksLimit: 8 } },
+            yTemp: {
+              type: 'linear',
+              position: 'left',
+              grid: { color: '#27272a' },
+              ticks: { color: '#34d399', callback: v => `${v}°C` }
+            },
+            yHum: {
+              type: 'linear',
+              position: 'right',
+              min: 0,
+              max: 100,
+              grid: { drawOnChartArea: false },
+              ticks: { color: '#38bdf8', callback: v => `${v}%` }
+            }
+          }
+        }
       });
 
       if (co2ChartInstance) co2ChartInstance.destroy();
@@ -371,10 +422,28 @@
         data: {
           labels,
           datasets: [
-            { label: 'CO₂ (ppm)', data: co2Vals, borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,0.08)', fill: true, tension: 0.35, pointRadius: 0 }
+            {
+              label: 'CO₂ (ppm)',
+              data: co2Vals,
+              borderColor: '#f59e0b',
+              backgroundColor: 'rgba(245,158,11,0.08)',
+              fill: true,
+              tension: 0.35,
+              pointRadius: 0
+            }
           ]
         },
-        options: commonOptions
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: '#a1a1aa', boxWidth: 10, font: { size: 11 } } }
+          },
+          scales: {
+            x: { grid: { color: '#27272a' }, ticks: { color: '#71717a', maxTicksLimit: 8 } },
+            y: { grid: { color: '#27272a' }, ticks: { color: '#71717a' } }
+          }
+        }
       });
     }
 
@@ -398,7 +467,10 @@
       $('solar-rad').textContent = '0 W/m²';
       $('in-co2').textContent = '640';
       updateCo2Badge(640);
+      $('in-pm1').textContent = '3.1';
       $('in-pm25').textContent = '4.2';
+      $('in-pm4').textContent = '4.8';
+      $('in-pm10').textContent = '5.4';
       $('in-temp').textContent = '19.8';
       $('in-hum').textContent = '54';
       $('lightning-count').textContent = '0';
@@ -408,9 +480,9 @@
 
       const labels = Array.from({ length: 24 }, (_, i) => `${String(i).padStart(2, '0')}:00`);
       const outTemps = labels.map((_, i) => +(11 + Math.sin((i - 8) / 3.8) * 3.5).toFixed(1));
-      const inTemps = labels.map((_, i) => +(19 + Math.sin((i - 10) / 4.2) * 0.8).toFixed(1));
+      const outHums = labels.map((_, i) => Math.round(78 - Math.sin((i - 8) / 3.8) * 14));
       const co2Vals = labels.map((_, i) => Math.round(580 + Math.sin(i / 3) * 110));
-      renderCharts(labels, outTemps, inTemps, co2Vals);
+      renderCharts(labels, outTemps, outHums, co2Vals);
     }
 
     async function fetchLiveData() {
@@ -473,20 +545,31 @@
           $('solar-rad').textContent = d.solar_and_uvi.solar?.value ? `${d.solar_and_uvi.solar.value} W/m²` : '-- W/m²';
         }
 
-        // Interior & WH46D (CO2 / PM2.5)
+        // Interior (HP2561 ou WH46D)
         if (d.indoor) {
           const inF = parseFloat(d.indoor.temperature?.value);
           $('in-temp').textContent = !isNaN(inF) ? ((inF - 32) * 5 / 9).toFixed(1) : '--';
           $('in-hum').textContent = d.indoor.humidity?.value ?? '--';
         }
-        if (d.indoor_co2) {
-          const co2 = parseInt(d.indoor_co2.co2?.value, 10);
+
+        // WH46D: CO2 + Partículas (PM1.0, PM2.5, PM4.0, PM10)
+        // Na API v3 da Ecowitt o WH46D pode aparecer em d.indoor_co2 ou d.temp_and_humidity_ch1 / d.pm25_ch1
+        const co2Val = getFirstValue(d.indoor_co2?.co2?.value, d.co2_aqi_combo?.co2?.value);
+        if (co2Val !== null) {
+          const co2 = parseInt(co2Val, 10);
           $('in-co2').textContent = !isNaN(co2) ? co2 : '--';
           updateCo2Badge(co2);
         }
-        if (d.pm25_ch1) {
-          $('in-pm25').textContent = d.pm25_ch1.pm25?.value ?? '--';
-        }
+
+        const pm1Val = getFirstValue(d.indoor_co2?.pm1?.value, d.indoor_co2?.pm10_0?.value, d.pm25_ch1?.pm1?.value, d.co2_aqi_combo?.pm1?.value);
+        const pm25Val = getFirstValue(d.indoor_co2?.pm25?.value, d.pm25_ch1?.pm25?.value, d.co2_aqi_combo?.pm25?.value);
+        const pm4Val = getFirstValue(d.indoor_co2?.pm4?.value, d.pm25_ch1?.pm4?.value, d.co2_aqi_combo?.pm4?.value);
+        const pm10Val = getFirstValue(d.indoor_co2?.pm10?.value, d.pm25_ch1?.pm10?.value, d.co2_aqi_combo?.pm10?.value);
+
+        $('in-pm1').textContent = pm1Val ?? '--';
+        $('in-pm25').textContent = pm25Val ?? '--';
+        $('in-pm4').textContent = pm4Val ?? '--';
+        $('in-pm10').textContent = pm10Val ?? '--';
 
         // WH57 (Raios)
         if (d.lightning) {
@@ -501,7 +584,7 @@
             $('lightning-status').textContent = 'Atividade detetada';
           } else {
             $('lightning-time').textContent = 'Sem registo';
-            $('lightning-status').textContent = 'Sem atividade recente';
+            $('lightning-status').textContent = 'Sem atividade';
           }
         }
 
@@ -517,14 +600,14 @@
           const h = histJson.data;
           if (h?.outdoor?.temperature?.list) {
             const tempList = h.outdoor.temperature.list;
-            const inList = h.indoor?.temperature?.list || {};
+            const humList = h.outdoor.humidity?.list || {};
             const co2List = h.indoor_co2?.co2?.list || {};
             const timestamps = Object.keys(tempList).sort();
             const labels = timestamps.map(ts => new Date(parseInt(ts, 10) * 1000).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' }));
             const outTemps = timestamps.map(ts => ((parseFloat(tempList[ts]) - 32) * 5 / 9).toFixed(1));
-            const inTemps = timestamps.map(ts => inList[ts] ? ((parseFloat(inList[ts]) - 32) * 5 / 9).toFixed(1) : null);
-            const co2Vals = timestamps.map(ts => co2List[ts] ? parseInt(co2List[ts], 10) : null);
-            renderCharts(labels, outTemps, inTemps, co2Vals);
+            const outHums = timestamps.map(ts => humList[ts] !== undefined ? parseFloat(humList[ts]) : null);
+            const co2Vals = timestamps.map(ts => co2List[ts] !== undefined ? parseInt(co2List[ts], 10) : null);
+            renderCharts(labels, outTemps, outHums, co2Vals);
           }
         }
       } catch (err) {
@@ -542,7 +625,6 @@
       }
     }
 
-    // Eventos UI
     $('refresh-btn').addEventListener('click', init);
     $('settings-btn').addEventListener('click', () => {
       $('proxy-url-input').value = proxyUrl;
@@ -564,7 +646,6 @@
       init();
     });
 
-    // Atualiza automaticamente a cada 5 minutos
     init();
     setInterval(init, 5 * 60 * 1000);
   </script>
