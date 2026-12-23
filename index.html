@@ -70,9 +70,15 @@
           <span>Exterior</span>
           <span>Temp / Hum</span>
         </div>
-        <div class="mt-3 flex items-baseline gap-2">
-          <span id="out-temp" class="text-4xl font-light tracking-tight text-white">--</span>
-          <span class="text-lg text-zinc-400">°C</span>
+        <div class="mt-3 flex items-end justify-between gap-2">
+          <div class="flex items-baseline gap-2">
+            <span id="out-temp" class="text-4xl font-light tracking-tight text-white">--</span>
+            <span class="text-lg text-zinc-400">°C</span>
+          </div>
+          <div class="flex flex-col items-end text-xs space-y-0.5 pb-0.5">
+            <span class="text-zinc-400">Máx <span id="out-temp-max" class="text-amber-400 font-medium">--°C</span></span>
+            <span class="text-zinc-400">Mín <span id="out-temp-min" class="text-sky-400 font-medium">--°C</span></span>
+          </div>
         </div>
         <div class="mt-4 pt-3 border-t border-zinc-800/80 grid grid-cols-3 gap-2 text-xs">
           <div>
@@ -146,6 +152,752 @@
         </div>
       </div>
 
-      <!-- Pressão, UV e Radiação Solar -->
+      <!-- Pressão, UV, Radiação Solar, Nascer/Pôr do Sol e Fase da Lua -->
       <div class="card p-5 flex flex-col justify-between">
         <div class="flex items-center justify-between text-zinc-400 text-xs uppercase tracking-wider">
+          <span>Atmosfera & Sol</span>
+          <span id="pressure-trend" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-zinc-800 text-zinc-400 border border-zinc-700 normal-case tracking-normal">--</span>
+        </div>
+        <div class="mt-3 flex items-baseline gap-2">
+          <span id="pressure-rel" class="text-3xl font-light tracking-tight text-white">--</span>
+          <span class="text-sm text-zinc-400">hPa</span>
+        </div>
+        <div class="mt-4 pt-3 border-t border-zinc-800/80 grid grid-cols-2 gap-3 text-xs">
+          <div>
+            <span class="text-zinc-500 block">Índice UV</span>
+            <span id="uv-index" class="text-zinc-200 font-medium">--</span>
+          </div>
+          <div>
+            <span class="text-zinc-500 block">Radiação Solar</span>
+            <span id="solar-rad" class="text-zinc-200 font-medium">-- W/m²</span>
+          </div>
+          <div>
+            <span class="text-zinc-500 block">Nascer do Sol</span>
+            <span id="sunrise-time" class="text-amber-300 font-medium">--:--</span>
+          </div>
+          <div>
+            <span class="text-zinc-500 block">Pôr do Sol</span>
+            <span id="sunset-time" class="text-orange-400 font-medium">--:--</span>
+          </div>
+          <div class="col-span-2 pt-2 border-t border-zinc-800/60 flex items-center justify-between">
+            <span class="text-zinc-500">Fase da Lua</span>
+            <span id="moon-phase" class="text-zinc-200 font-medium">--</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Linha Secundária: Sensores Dedicados (WH46D & WH57) -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <!-- WH46D: Qualidade do Ar Interior, CO2 e Partículas -->
+      <div class="card p-5 lg:col-span-2">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-sm font-medium text-white">Qualidade do Ar Interior</h2>
+            <p class="text-xs text-zinc-500">Sensor WH46D • CO₂ & Partículas (PM1.0 / PM2.5 / PM4.0 / PM10)</p>
+          </div>
+          <span id="co2-badge" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">--</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+          <div class="p-3 rounded-xl bg-zinc-900/60 border border-zinc-800/60">
+            <span class="text-[11px] text-zinc-500 block">CO₂</span>
+            <span id="in-co2" class="text-xl font-medium text-white">--</span>
+            <span class="text-[10px] text-zinc-400 block">ppm</span>
+          </div>
+          <div class="p-3 rounded-xl bg-zinc-900/60 border border-zinc-800/60">
+            <span class="text-[11px] text-zinc-500 block">PM1.0</span>
+            <span id="in-pm1" class="text-xl font-medium text-white">--</span>
+            <span class="text-[10px] text-zinc-400 block">µg/m³</span>
+          </div>
+          <div class="p-3 rounded-xl bg-zinc-900/60 border border-zinc-800/60">
+            <span class="text-[11px] text-zinc-500 block">PM2.5</span>
+            <span id="in-pm25" class="text-xl font-medium text-white">--</span>
+            <span class="text-[10px] text-zinc-400 block">µg/m³</span>
+          </div>
+          <div class="p-3 rounded-xl bg-zinc-900/60 border border-zinc-800/60">
+            <span class="text-[11px] text-zinc-500 block">PM4.0</span>
+            <span id="in-pm4" class="text-xl font-medium text-white">--</span>
+            <span class="text-[10px] text-zinc-400 block">µg/m³</span>
+          </div>
+          <div class="p-3 rounded-xl bg-zinc-900/60 border border-zinc-800/60">
+            <span class="text-[11px] text-zinc-500 block">PM10</span>
+            <span id="in-pm10" class="text-xl font-medium text-white">--</span>
+            <span class="text-[10px] text-zinc-400 block">µg/m³</span>
+          </div>
+          <div class="p-3 rounded-xl bg-zinc-900/60 border border-zinc-800/60">
+            <span class="text-[11px] text-zinc-500 block">Temp. Int.</span>
+            <span id="in-temp" class="text-xl font-medium text-white">--</span>
+            <span class="text-[10px] text-zinc-400 block">°C</span>
+          </div>
+          <div class="p-3 rounded-xl bg-zinc-900/60 border border-zinc-800/60">
+            <span class="text-[11px] text-zinc-500 block">Hum. Int.</span>
+            <span id="in-hum" class="text-xl font-medium text-white">--</span>
+            <span class="text-[10px] text-zinc-400 block">%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- WH57: Detetor de Raios -->
+      <div class="card p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-sm font-medium text-white">Deteção de Trovoadas</h2>
+            <p class="text-xs text-zinc-500">Sensor WH57 • Raios</p>
+          </div>
+          <span class="text-xs text-zinc-500" id="lightning-status">Sem atividade</span>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div class="p-3 rounded-xl bg-zinc-900/60 border border-zinc-800/60">
+            <span class="text-[11px] text-zinc-500 block">Raios (Dia)</span>
+            <span id="lightning-count" class="text-xl font-medium text-white">--</span>
+          </div>
+          <div class="p-3 rounded-xl bg-zinc-900/60 border border-zinc-800/60">
+            <span class="text-[11px] text-zinc-500 block">Distância</span>
+            <span id="lightning-dist" class="text-xl font-medium text-white">--</span>
+            <span class="text-[10px] text-zinc-400 block">km</span>
+          </div>
+          <div class="p-3 rounded-xl bg-zinc-900/60 border border-zinc-800/60">
+            <span class="text-[11px] text-zinc-500 block">Último Raio</span>
+            <span id="lightning-time" class="text-sm font-medium text-zinc-200 mt-1 block">--</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Seletor de Período dos Gráficos -->
+    <section class="space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-medium text-zinc-300">Histórico dos Sensores</h2>
+        <div class="inline-flex rounded-xl bg-zinc-900 border border-zinc-800 p-1 text-xs">
+          <button id="range-24h" data-range="24h" class="px-3 py-1.5 rounded-lg font-medium transition bg-zinc-800 text-white">24h</button>
+          <button id="range-7d" data-range="7d" class="px-3 py-1.5 rounded-lg font-medium transition text-zinc-400 hover:text-white">7 dias</button>
+        </div>
+      </div>
+
+      <!-- Gráficos -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="card p-5">
+          <h3 class="text-sm font-medium text-white mb-1">Temperatura & Humidade Exterior <span class="range-label text-zinc-400 font-normal">(24h)</span></h3>
+          <p class="text-xs text-zinc-500 mb-4">Evolução em °C (esquerda) e % (direita)</p>
+          <div class="h-56">
+            <canvas id="tempHumChart"></canvas>
+          </div>
+        </div>
+        <div class="card p-5">
+          <h3 class="text-sm font-medium text-white mb-1">Vento & Rajadas <span class="range-label text-zinc-400 font-normal">(24h)</span></h3>
+          <p class="text-xs text-zinc-500 mb-4">Velocidade média e rajadas em km/h</p>
+          <div class="h-56">
+            <canvas id="windChart"></canvas>
+          </div>
+        </div>
+        <div class="card p-5">
+          <h3 class="text-sm font-medium text-white mb-1">Precipitação <span class="range-label text-zinc-400 font-normal">(24h)</span></h3>
+          <p class="text-xs text-zinc-500 mb-4">Taxa de precipitação em mm/h</p>
+          <div class="h-56">
+            <canvas id="rainChart"></canvas>
+          </div>
+        </div>
+        <div class="card p-5">
+          <h3 class="text-sm font-medium text-white mb-1">Pressão Atmosférica <span class="range-label text-zinc-400 font-normal">(24h)</span></h3>
+          <p class="text-xs text-zinc-500 mb-4">Pressão relativa em hPa</p>
+          <div class="h-56">
+            <canvas id="pressureChart"></canvas>
+          </div>
+        </div>
+        <div class="card p-5">
+          <h3 class="text-sm font-medium text-white mb-1">CO₂ Interior <span class="range-label text-zinc-400 font-normal">(24h)</span></h3>
+          <p class="text-xs text-zinc-500 mb-4">Níveis em ppm (WH46D)</p>
+          <div class="h-56">
+            <canvas id="co2Chart"></canvas>
+          </div>
+        </div>
+        <div class="card p-5">
+          <h3 class="text-sm font-medium text-white mb-1">Partículas no Ar Interior <span class="range-label text-zinc-400 font-normal">(24h)</span></h3>
+          <p class="text-xs text-zinc-500 mb-4">Concentração em µg/m³ — PM1.0, PM2.5, PM4.0 e PM10 (WH46D)</p>
+          <div class="h-56">
+            <canvas id="pmChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const PROXY_URL = "https://ecowitt-proxy.jaime-reis19.workers.dev";
+    // Coordenadas locais (Figueira da Foz) para cálculo do nascer e pôr do sol
+    const STATION_LAT = 40.15;
+    const STATION_LNG = -8.86;
+
+    let selectedRange = '24h';
+    let currentOutTempC = null;
+    let currentGustKmh = 0;
+    let currentPressureHpa = null;
+
+    let tempHumChartInstance = null;
+    let windChartInstance = null;
+    let rainChartInstance = null;
+    let pressureChartInstance = null;
+    let co2ChartInstance = null;
+    let pmChartInstance = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    // Cálculo astronómico simples do nascer e pôr do sol (sem APIs externas)
+    function calcSunTimes(date, lat, lng) {
+      const rad = Math.PI / 180;
+      const deg = 180 / Math.PI;
+      const start = new Date(date.getFullYear(), 0, 0);
+      const diff = date - start;
+      const N = Math.floor(diff / 86400000);
+      const lngHour = lng / 15;
+
+      function compute(isSunrise) {
+        const t = N + ((isSunrise ? 6 : 18) - lngHour) / 24;
+        const M = (0.9856 * t) - 3.289;
+        let L = M + (1.916 * Math.sin(M * rad)) + (0.020 * Math.sin(2 * M * rad)) + 282.634;
+        L = (L + 360) % 360;
+        let RA = deg * Math.atan(0.91764 * Math.tan(L * rad));
+        RA = (RA + 360) % 360;
+        const Lquad = Math.floor(L / 90) * 90;
+        const RAquad = Math.floor(RA / 90) * 90;
+        RA = (RA + (Lquad - RAquad)) / 15;
+        const sinDec = 0.39782 * Math.sin(L * rad);
+        const cosDec = Math.cos(Math.asin(sinDec));
+        const cosH = (Math.cos(90.833 * rad) - (sinDec * Math.sin(lat * rad))) / (cosDec * Math.cos(lat * rad));
+        if (cosH > 1 || cosH < -1) return null;
+        let H = isSunrise ? 360 - deg * Math.acos(cosH) : deg * Math.acos(cosH);
+        H /= 15;
+        const T = H + RA - (0.06571 * t) - 6.622;
+        const UT = (T - lngHour + 24) % 24;
+        const dt = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), Math.floor(UT), Math.round((UT % 1) * 60)));
+        return dt.toLocaleTimeString('pt-PT', { timeZone: 'Europe/Lisbon', hour: '2-digit', minute: '2-digit' });
+      }
+
+      return { sunrise: compute(true) || '--:--', sunset: compute(false) || '--:--' };
+    }
+
+    // Cálculo da fase da lua atual (sem APIs externas)
+    function getMoonPhase(date) {
+      const synodicMonth = 29.53058867;
+      // Lua nova de referência: 6 Jan 2000 18:14 UTC
+      const knownNewMoon = Date.UTC(2000, 0, 6, 18, 14, 0);
+      const daysSince = (date.getTime() - knownNewMoon) / 86400000;
+      const age = ((daysSince % synodicMonth) + synodicMonth) % synodicMonth;
+      const index = Math.floor((age / synodicMonth) * 8 + 0.5) % 8;
+
+      const phases = [
+        '🌑 Lua Nova',
+        '🌒 Lua Crescente',
+        '🌓 Quarto Crescente',
+        '🌔 Gibosa Crescente',
+        '🌕 Lua Cheia',
+        '🌖 Gibosa Minguante',
+        '🌗 Quarto Minguante',
+        '🌘 Lua Minguante'
+      ];
+      return phases[index];
+    }
+
+    function updateSunAndMoon() {
+      const now = new Date();
+      const { sunrise, sunset } = calcSunTimes(now, STATION_LAT, STATION_LNG);
+      $('sunrise-time').textContent = sunrise;
+      $('sunset-time').textContent = sunset;
+      $('moon-phase').textContent = getMoonPhase(now);
+    }
+
+    function setStatus(type, text) {
+      const badge = $('status-badge');
+      if (type === 'live') {
+        badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>${text}`;
+      } else {
+        badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-500/10 text-red-400 border border-red-500/20";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-red-400"></span>${text}`;
+      }
+    }
+
+    function updateCo2Badge(ppm) {
+      const badge = $('co2-badge');
+      if (ppm === null || isNaN(ppm)) return;
+      if (ppm < 800) {
+        badge.textContent = "Ótimo";
+        badge.className = "px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20";
+      } else if (ppm < 1200) {
+        badge.textContent = "Moderado";
+        badge.className = "px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20";
+      } else {
+        badge.textContent = "Ventilar";
+        badge.className = "px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-500/10 text-red-400 border border-red-500/20";
+      }
+    }
+
+    function updatePressureTrend(currentHpa, pastHpa) {
+      const el = $('pressure-trend');
+      if (currentHpa === null || pastHpa === null || isNaN(currentHpa) || isNaN(pastHpa)) {
+        el.textContent = '--';
+        el.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-zinc-800 text-zinc-400 border border-zinc-700 normal-case tracking-normal";
+        return;
+      }
+      const diff = currentHpa - pastHpa;
+      if (diff >= 1.0) {
+        el.textContent = `↗ A subir (+${diff.toFixed(1)})`;
+        el.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 normal-case tracking-normal";
+      } else if (diff <= -1.0) {
+        el.textContent = `↘ A descer (${diff.toFixed(1)})`;
+        el.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20 normal-case tracking-normal";
+      } else {
+        el.textContent = `→ Estável`;
+        el.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-zinc-800 text-zinc-300 border border-zinc-700 normal-case tracking-normal";
+      }
+    }
+
+    function degToCompass(deg) {
+      const dirs = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSO', 'SO', 'OSO', 'O', 'ONO', 'NO', 'NNO'];
+      return dirs[Math.round(deg / 22.5) % 16];
+    }
+
+    function updateRangeButtons() {
+      const is24h = selectedRange === '24h';
+      $('range-24h').className = is24h
+        ? 'px-3 py-1.5 rounded-lg font-medium transition bg-zinc-800 text-white'
+        : 'px-3 py-1.5 rounded-lg font-medium transition text-zinc-400 hover:text-white';
+      $('range-7d').className = !is24h
+        ? 'px-3 py-1.5 rounded-lg font-medium transition bg-zinc-800 text-white'
+        : 'px-3 py-1.5 rounded-lg font-medium transition text-zinc-400 hover:text-white';
+      document.querySelectorAll('.range-label').forEach(el => {
+        el.textContent = is24h ? '(24h)' : '(7 dias)';
+      });
+    }
+
+    function renderCharts(labels, outTemps, outHums, windSpeeds, windGusts, rainRates, pressures, co2Vals, pm1Vals, pm25Vals, pm4Vals, pm10Vals) {
+      if (tempHumChartInstance) tempHumChartInstance.destroy();
+      tempHumChartInstance = new Chart($('tempHumChart'), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Temperatura Exterior (°C)',
+              data: outTemps,
+              borderColor: '#34d399',
+              backgroundColor: 'rgba(52,211,153,0.08)',
+              fill: true,
+              tension: 0.35,
+              pointRadius: 0,
+              yAxisID: 'yTemp'
+            },
+            {
+              label: 'Humidade Exterior (%)',
+              data: outHums,
+              borderColor: '#38bdf8',
+              borderDash: [4, 3],
+              tension: 0.35,
+              pointRadius: 0,
+              yAxisID: 'yHum'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { labels: { color: '#a1a1aa', boxWidth: 10, font: { size: 11 } } }
+          },
+          scales: {
+            x: { grid: { color: '#27272a' }, ticks: { color: '#71717a', maxTicksLimit: 8 } },
+            yTemp: {
+              type: 'linear',
+              position: 'left',
+              grid: { color: '#27272a' },
+              ticks: { color: '#34d399', callback: v => `${v}°C` }
+            },
+            yHum: {
+              type: 'linear',
+              position: 'right',
+              min: 0,
+              max: 100,
+              grid: { drawOnChartArea: false },
+              ticks: { color: '#38bdf8', callback: v => `${v}%` }
+            }
+          }
+        }
+      });
+
+      if (windChartInstance) windChartInstance.destroy();
+      windChartInstance = new Chart($('windChart'), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Vento (km/h)',
+              data: windSpeeds,
+              borderColor: '#2dd4bf',
+              backgroundColor: 'rgba(45,212,191,0.08)',
+              fill: true,
+              tension: 0.35,
+              pointRadius: 0
+            },
+            {
+              label: 'Rajada (km/h)',
+              data: windGusts,
+              borderColor: '#f59e0b',
+              borderDash: [4, 3],
+              tension: 0.35,
+              pointRadius: 0
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { labels: { color: '#a1a1aa', boxWidth: 10, font: { size: 11 } } }
+          },
+          scales: {
+            x: { grid: { color: '#27272a' }, ticks: { color: '#71717a', maxTicksLimit: 8 } },
+            y: { grid: { color: '#27272a' }, ticks: { color: '#71717a' }, beginAtZero: true }
+          }
+        }
+      });
+
+      if (rainChartInstance) rainChartInstance.destroy();
+      rainChartInstance = new Chart($('rainChart'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Taxa de Precipitação (mm/h)',
+              data: rainRates,
+              backgroundColor: 'rgba(56,189,248,0.65)',
+              borderColor: '#38bdf8',
+              borderWidth: 1,
+              borderRadius: 2
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: '#a1a1aa', boxWidth: 10, font: { size: 11 } } }
+          },
+          scales: {
+            x: { grid: { color: '#27272a' }, ticks: { color: '#71717a', maxTicksLimit: 8 } },
+            y: { grid: { color: '#27272a' }, ticks: { color: '#71717a' }, beginAtZero: true }
+          }
+        }
+      });
+
+      if (pressureChartInstance) pressureChartInstance.destroy();
+      pressureChartInstance = new Chart($('pressureChart'), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Pressão Relativa (hPa)',
+              data: pressures,
+              borderColor: '#818cf8',
+              backgroundColor: 'rgba(129,140,248,0.08)',
+              fill: true,
+              tension: 0.35,
+              pointRadius: 0
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: '#a1a1aa', boxWidth: 10, font: { size: 11 } } }
+          },
+          scales: {
+            x: { grid: { color: '#27272a' }, ticks: { color: '#71717a', maxTicksLimit: 8 } },
+            y: { grid: { color: '#27272a' }, ticks: { color: '#71717a' } }
+          }
+        }
+      });
+
+      if (co2ChartInstance) co2ChartInstance.destroy();
+      co2ChartInstance = new Chart($('co2Chart'), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'CO₂ (ppm)',
+              data: co2Vals,
+              borderColor: '#f59e0b',
+              backgroundColor: 'rgba(245,158,11,0.08)',
+              fill: true,
+              tension: 0.35,
+              pointRadius: 0
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: '#a1a1aa', boxWidth: 10, font: { size: 11 } } }
+          },
+          scales: {
+            x: { grid: { color: '#27272a' }, ticks: { color: '#71717a', maxTicksLimit: 8 } },
+            y: { grid: { color: '#27272a' }, ticks: { color: '#71717a' } }
+          }
+        }
+      });
+
+      if (pmChartInstance) pmChartInstance.destroy();
+      pmChartInstance = new Chart($('pmChart'), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            { label: 'PM1.0 (µg/m³)', data: pm1Vals, borderColor: '#38bdf8', tension: 0.35, pointRadius: 0 },
+            { label: 'PM2.5 (µg/m³)', data: pm25Vals, borderColor: '#a78bfa', tension: 0.35, pointRadius: 0 },
+            { label: 'PM4.0 (µg/m³)', data: pm4Vals, borderColor: '#f59e0b', tension: 0.35, pointRadius: 0 },
+            { label: 'PM10 (µg/m³)', data: pm10Vals, borderColor: '#f43f5e', tension: 0.35, pointRadius: 0 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { labels: { color: '#a1a1aa', boxWidth: 10, font: { size: 11 } } }
+          },
+          scales: {
+            x: { grid: { color: '#27272a' }, ticks: { color: '#71717a', maxTicksLimit: 10 } },
+            y: { grid: { color: '#27272a' }, ticks: { color: '#71717a' }, beginAtZero: true }
+          }
+        }
+      });
+    }
+
+    async function fetchHistoryOnly() {
+      const cleanUrl = PROXY_URL.replace(/\/+$/, '');
+      const now = new Date();
+      const hoursBack = selectedRange === '7d' ? 7 * 24 : 24;
+      const startDate = new Date(now.getTime() - hoursBack * 60 * 60 * 1000);
+      const startOfTodayTs = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() / 1000;
+      const fmt = (dt) => dt.toISOString().slice(0, 19).replace('T', ' ');
+
+      const histRes = await fetch(`${cleanUrl}/?type=history&start_date=${encodeURIComponent(fmt(startDate))}&end_date=${encodeURIComponent(fmt(now))}`);
+      if (!histRes.ok) return;
+      const histJson = await histRes.json();
+      const h = histJson.data;
+      if (!h?.outdoor?.temperature?.list) return;
+
+      const tempList = h.outdoor.temperature.list;
+      const humList = h.outdoor.humidity?.list || {};
+      const windSpeedList = h.wind?.wind_speed?.list || {};
+      const windGustList = h.wind?.wind_gust?.list || {};
+      const rainRateList = h.rainfall?.rain_rate?.list || {};
+      const pressureList = h.pressure?.relative?.list || {};
+      const co2List = h.co2_aqi_combo?.co2?.list || h.indoor_co2?.co2?.list || {};
+      const pm1List = h.pm1_aqi_combo?.pm1?.list || {};
+      const pm25List = h.pm25_aqi_combo?.pm25?.list || {};
+      const pm4List = h.pm4_aqi_combo?.pm4?.list || {};
+      const pm10List = h.pm10_aqi_combo?.pm10?.list || {};
+
+      const timestamps = Object.keys(tempList).sort();
+
+      // Tendência da pressão (~3h atrás)
+      const threeHoursAgoTs = now.getTime() / 1000 - 3 * 3600;
+      let pastPressureHpa = null;
+      let bestDiff = Infinity;
+      for (const ts of Object.keys(pressureList)) {
+        const tNum = parseInt(ts, 10);
+        const diff = Math.abs(tNum - threeHoursAgoTs);
+        if (diff < bestDiff) {
+          bestDiff = diff;
+          pastPressureHpa = parseFloat(pressureList[ts]) * 33.8639;
+        }
+      }
+      updatePressureTrend(currentPressureHpa, pastPressureHpa);
+
+      // Mínima e Máxima de temperatura exterior hoje
+      let minDailyTemp = currentOutTempC;
+      let maxDailyTemp = currentOutTempC;
+      for (const ts of timestamps) {
+        if (parseInt(ts, 10) >= startOfTodayTs && tempList[ts] !== undefined) {
+          const tC = (parseFloat(tempList[ts]) - 32) * 5 / 9;
+          if (!isNaN(tC)) {
+            if (minDailyTemp === null || tC < minDailyTemp) minDailyTemp = tC;
+            if (maxDailyTemp === null || tC > maxDailyTemp) maxDailyTemp = tC;
+          }
+        }
+      }
+      $('out-temp-min').textContent = minDailyTemp !== null ? `${minDailyTemp.toFixed(1)}°C` : '--°C';
+      $('out-temp-max').textContent = maxDailyTemp !== null ? `${maxDailyTemp.toFixed(1)}°C` : '--°C';
+
+      // Rajada máxima do dia
+      let maxDailyGust = currentGustKmh;
+      for (const ts of timestamps) {
+        if (parseInt(ts, 10) >= startOfTodayTs && windGustList[ts] !== undefined) {
+          const g = parseFloat(windGustList[ts]) * 1.60934;
+          if (!isNaN(g) && g > maxDailyGust) maxDailyGust = g;
+        }
+      }
+      $('wind-max-daily').textContent = maxDailyGust > 0 ? `${maxDailyGust.toFixed(1)} km/h` : '-- km/h';
+
+      const labels = timestamps.map(ts => {
+        const dt = new Date(parseInt(ts, 10) * 1000);
+        if (selectedRange === '7d') {
+          return `${dt.toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit' })} ${dt.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}`;
+        }
+        return dt.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+      });
+
+      const outTemps = timestamps.map(ts => ((parseFloat(tempList[ts]) - 32) * 5 / 9).toFixed(1));
+      const outHums = timestamps.map(ts => humList[ts] !== undefined ? parseFloat(humList[ts]) : null);
+      const windSpeeds = timestamps.map(ts => windSpeedList[ts] !== undefined ? +(parseFloat(windSpeedList[ts]) * 1.60934).toFixed(1) : null);
+      const windGusts = timestamps.map(ts => windGustList[ts] !== undefined ? +(parseFloat(windGustList[ts]) * 1.60934).toFixed(1) : null);
+      const rainRates = timestamps.map(ts => rainRateList[ts] !== undefined ? +(parseFloat(rainRateList[ts]) * 25.4).toFixed(2) : 0);
+      const pressures = timestamps.map(ts => pressureList[ts] !== undefined ? +(parseFloat(pressureList[ts]) * 33.8639).toFixed(1) : null);
+      const co2Vals = timestamps.map(ts => co2List[ts] !== undefined ? parseInt(co2List[ts], 10) : null);
+      const pm1Vals = timestamps.map(ts => pm1List[ts] !== undefined ? parseFloat(pm1List[ts]) : null);
+      const pm25Vals = timestamps.map(ts => pm25List[ts] !== undefined ? parseFloat(pm25List[ts]) : null);
+      const pm4Vals = timestamps.map(ts => pm4List[ts] !== undefined ? parseFloat(pm4List[ts]) : null);
+      const pm10Vals = timestamps.map(ts => pm10List[ts] !== undefined ? parseFloat(pm10List[ts]) : null);
+
+      renderCharts(labels, outTemps, outHums, windSpeeds, windGusts, rainRates, pressures, co2Vals, pm1Vals, pm25Vals, pm4Vals, pm10Vals);
+    }
+
+    async function fetchLiveData() {
+      updateSunAndMoon();
+      const cleanUrl = PROXY_URL.replace(/\/+$/, '');
+      try {
+        const rtRes = await fetch(`${cleanUrl}/?type=real_time`);
+        if (!rtRes.ok) throw new Error(`HTTP ${rtRes.status}`);
+        const rtJson = await rtRes.json();
+        const d = rtJson.data;
+        if (!d) throw new Error('Resposta inválida do proxy');
+
+        setStatus('live', 'Ao Vivo');
+
+        currentOutTempC = null;
+        if (d.outdoor) {
+          const tF = parseFloat(d.outdoor.temperature?.value);
+          if (!isNaN(tF)) {
+            currentOutTempC = (tF - 32) * 5 / 9;
+            $('out-temp').textContent = currentOutTempC.toFixed(1);
+          } else {
+            $('out-temp').textContent = '--';
+          }
+          $('out-hum').textContent = d.outdoor.humidity?.value ? `${d.outdoor.humidity.value}%` : '--%';
+          const feelsF = parseFloat(d.outdoor.feels_like?.value);
+          $('out-feels').textContent = !isNaN(feelsF) ? `${((feelsF - 32) * 5 / 9).toFixed(1)}°C` : '--°C';
+          const dewF = parseFloat(d.outdoor.dew_point?.value);
+          $('out-dew').textContent = !isNaN(dewF) ? `${((dewF - 32) * 5 / 9).toFixed(1)}°C` : '--°C';
+        }
+
+        currentGustKmh = 0;
+        if (d.wind) {
+          const ws = parseFloat(d.wind.wind_speed?.value);
+          const wg = parseFloat(d.wind.wind_gust?.value);
+          const wd = parseFloat(d.wind.wind_direction?.value);
+          $('wind-speed').textContent = !isNaN(ws) ? (ws * 1.60934).toFixed(1) : '--';
+          if (!isNaN(wg)) {
+            currentGustKmh = wg * 1.60934;
+            $('wind-gust').textContent = `${currentGustKmh.toFixed(1)} km/h`;
+          } else {
+            $('wind-gust').textContent = '-- km/h';
+          }
+          if (!isNaN(wd)) {
+            $('wind-dir-label').textContent = `${wd}° ${degToCompass(wd)}`;
+            $('wind-arrow').style.transform = `rotate(${wd}deg)`;
+          }
+        }
+
+        if (d.rainfall) {
+          const toMm = (v) => (!isNaN(parseFloat(v)) ? (parseFloat(v) * 25.4).toFixed(1) : '--');
+          $('rain-rate').textContent = toMm(d.rainfall.rain_rate?.value);
+          $('rain-daily').textContent = `${toMm(d.rainfall.daily?.value)} mm`;
+          $('rain-weekly').textContent = `${toMm(d.rainfall.weekly?.value)} mm`;
+          $('rain-monthly').textContent = `${toMm(d.rainfall.monthly?.value)} mm`;
+        }
+
+        currentPressureHpa = null;
+        if (d.pressure) {
+          const p = parseFloat(d.pressure.relative?.value);
+          if (!isNaN(p)) {
+            currentPressureHpa = p * 33.8639;
+            $('pressure-rel').textContent = currentPressureHpa.toFixed(1);
+          } else {
+            $('pressure-rel').textContent = '--';
+          }
+        }
+        if (d.solar_and_uvi) {
+          $('uv-index').textContent = d.solar_and_uvi.uvi?.value ?? '--';
+          $('solar-rad').textContent = d.solar_and_uvi.solar?.value ? `${d.solar_and_uvi.solar.value} W/m²` : '-- W/m²';
+        }
+
+        if (d.indoor) {
+          const inF = parseFloat(d.indoor.temperature?.value);
+          $('in-temp').textContent = !isNaN(inF) ? ((inF - 32) * 5 / 9).toFixed(1) : '--';
+          $('in-hum').textContent = d.indoor.humidity?.value ?? '--';
+        }
+
+        if (d.co2_aqi_combo?.co2?.value !== undefined) {
+          const co2 = parseInt(d.co2_aqi_combo.co2.value, 10);
+          $('in-co2').textContent = !isNaN(co2) ? co2 : '--';
+          updateCo2Badge(co2);
+        }
+        $('in-pm1').textContent = d.pm1_aqi_combo?.pm1?.value ?? '--';
+        $('in-pm25').textContent = d.pm25_aqi_combo?.pm25?.value ?? '--';
+        $('in-pm4').textContent = d.pm4_aqi_combo?.pm4?.value ?? '--';
+        $('in-pm10').textContent = d.pm10_aqi_combo?.pm10?.value ?? '--';
+
+        if (d.lightning) {
+          const count = d.lightning.count?.value ?? '0';
+          const dist = d.lightning.distance?.value;
+          const time = d.lightning.time?.value;
+          $('lightning-count').textContent = count;
+          $('lightning-dist').textContent = dist ? dist : '--';
+          if (time && time !== '0') {
+            const dt = new Date(parseInt(time, 10) * 1000);
+            $('lightning-time').textContent = dt.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+            $('lightning-status').textContent = 'Atividade detetada';
+          } else {
+            $('lightning-time').textContent = 'Sem registo';
+            $('lightning-status').textContent = 'Sem atividade';
+          }
+        }
+
+        $('last-updated').textContent = `• Atualizado às ${new Date().toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}`;
+
+        await fetchHistoryOnly();
+      } catch (err) {
+        console.error(err);
+        setStatus('error', 'Erro ao ler dados');
+        $('last-updated').textContent = '• Falha ao contactar o servidor';
+      }
+    }
+
+    $('refresh-btn').addEventListener('click', fetchLiveData);
+    $('range-24h').addEventListener('click', () => {
+      if (selectedRange === '24h') return;
+      selectedRange = '24h';
+      updateRangeButtons();
+      fetchHistoryOnly();
+    });
+    $('range-7d').addEventListener('click', () => {
+      if (selectedRange === '7d') return;
+      selectedRange = '7d';
+      updateRangeButtons();
+      fetchHistoryOnly();
+    });
+
+    fetchLiveData();
+    setInterval(fetchLiveData, 5 * 60 * 1000);
+  </script>
+</body>
+</html>
