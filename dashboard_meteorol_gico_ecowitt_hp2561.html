@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="pt-PT" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ecowitt HP2561 — Estação Meteorológica</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js para gráficos interativos das últimas 24h -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Fontes Inter e JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        bgMain: '#0b0e14',
+                        card: '#131822',
+                        cardHover: '#171d29',
+                        borderSubtle: '#1f2937',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0b0e14;
+            color: #f3f4f6;
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        .card {
+            background-color: #131822;
+            border: 1px solid #1f2937;
+            border-radius: 1rem;
+            transition: border-color 0.2s ease, transform 0.2s ease;
+        }
+        .card:hover {
+            border-color: #374151;
+        }
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Animação subtil de pulso para estado online / alerta de trovoada */
+        @keyframes soft-pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+        .animate-soft-pulse {
+            animation: soft-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        /* Custom Scrollbar minimalista */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b0e14;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1f2937;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #374151;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Cabeçalho Principal -->
+    <header class="sticky top-0 z-30 bg-[#0b0e14]/85 backdrop-blur-md border-b border-[#1f2937]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/>
+                    </svg>
+                </div>
+                <div class="truncate">
+                    <h1 id="stationName" class="text-sm sm:text-base font-semibold tracking-tight text-white truncate">Estação Ecowitt HP2561</h1>
+                    <div class="flex items-center gap-2 text-xs text-gray-400">
+                        <span id="statusBadge" class="inline-flex items-center gap-1.5 font-medium text-amber-400">
+                            <span id="statusDot" class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-soft-pulse"></span>
+                            <span id="statusText">Modo Demo</span>
+                        </span>
+                        <span class="text-gray-600">•</span>
+                        <span id="lastUpdate" class="mono text-[11px]">Atualizado: --:--:--</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="refreshBtn" title="Atualizar dados agora" class="p-2.5 rounded-xl bg-[#131822] border border-[#1f2937] text-gray-300 hover:text-white hover:border-gray-600 transition flex items-center gap-2 text-xs font-medium">
+                    <svg id="refreshIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                    </svg>
+                    <span class="hidden sm:inline">Atualizar</span>
+                </button>
+                <button id="settingsBtn" title="Configurar API Ecowitt" class="p-2.5 rounded-xl bg-[#131822] border border-[#1f2937] text-gray-300 hover:text-white hover:border-gray-600 transition flex items-center gap-2 text-xs font-medium">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                    <span class="hidden sm:inline">Definições</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Notificação Toast (Sem usar alert) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300">
+        <div class="bg-[#171d29] border border-[#374151] text-gray-100 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-sm">
+            <span id="toastIcon" class="w-2 h-2 rounded-full bg-blue-400"></span>
+            <span id="toastMsg">Mensagem</span>
+        </div>
+    </div>
+
+    <!-- Conteúdo Principal -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Alerta de Erro / Aviso API (se existir) -->
+        <div id="errorBanner" class="hidden rounded-xl bg-red-500/10 border border-red-500/30 p-4 text-sm text-red-200 flex items-start justify-between gap-4">
+            <div class="flex items-start gap-3">
+                <svg class="w-5 h-5 text-red-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                </svg>
+                <span id="errorBannerText">Erro ao comunicar com a API da Ecowitt.</span>
+            </div>
+            <button onclick="document.getElementById('errorBanner').classList.add('hidden')" class="text-red-300 hover:text-white text-xs">Fechar</button>
+        </div>
+
+        <!-- SECÇÃO 1: EXTERIOR (HP2561 / WS69) -->
+        <section>
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-xs font-semibold uppercase tracking-widest text-gray-400 flex items-center gap-2">
+                    <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+                    Exterior — Conjunto HP2561 / WS69
+                </h2>
+                <span class="text-xs text-gray-500 mono">Ao vivo</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Cartão Principal: Temperatura e Humidade Exterior -->
+                <div class="card p-5 flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-400">Temperatura Exterior</span>
+                        <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M14 14.76V3.5a2.5 2.5 0 00-5 0v11.26a4.5 4.5 0 105 0z"/>
+                        </svg>
+                    </div>
+                    <div class="my-4">
+                        <div class="flex items-baseline gap-1">
+                            <span id="extTemp" class="text-5xl font-semibold tracking-tight mono text-white">--.-</span>
+                            <span class="text-2xl text-gray-400 font-light">°C</span>
+                        </div>
+                        <p class="text-xs text-gray-400 mt-1">Sensação térmica: <span id="extFeelsLike" class="text-gray-200 mono font-medium">--.-°C</span></p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 pt-3 border-t border-[#1f2937] text-xs">
+                        <div>
+                            <span class="text-gray-500 block">Humidade</span>
+                            <span id="extHumidity" class="text-gray-200 mono font-medium">--%</span>
+                        </div>
+                        <div>
+                            <span class="text-gray-500 block">Ponto de Orvalho</span>
+                            <span id="extDewPoint" class="text-gray-200 mono font-medium">--.-°C</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cartão: Vento com Bússola SVG -->
+                <div class="card p-5 flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-400">Vento & Direção</span>
+                        <span id="windDirText" class="text-xs font-medium px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-400 mono">-- • ---°</span>
+                    </div>
+                    <div class="my-3 flex items-center justify-between gap-4">
+                        <div>
+                            <div class="flex items-baseline gap-1">
+                                <span id="windSpeed" class="text-4xl font-semibold tracking-tight mono text-white">--.-</span>
+                                <span class="text-sm text-gray-400">km/h</span>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-1">Rajada: <span id="windGust" class="text-gray-200 mono font-medium">--.- km/h</span></p>
+                        </div>
+                        <!-- Bússola SVG -->
+                        <div class="relative w-20 h-20 shrink-0">
+                            <svg viewBox="0 0 100 100" class="w-full h-full">
+                                <circle cx="50" cy="50" r="44" fill="#0b0e14" stroke="#1f2937" stroke-width="2"/>
+                                <circle cx="50" cy="50" r="36" fill="none" stroke="#1f2937" stroke-width="1" stroke-dasharray="2 3"/>
+                                <text x="50" y="16" text-anchor="middle" fill="#6b7280" font-size="9" font-weight="600">N</text>
+                                <text x="86" y="53" text-anchor="middle" fill="#6b7280" font-size="9" font-weight="600">E</text>
+                                <text x="50" y="91" text-anchor="middle" fill="#6b7280" font-size="9" font-weight="600">S</text>
+                                <text x="14" y="53" text-anchor="middle" fill="#6b7280" font-size="9" font-weight="600">O</text>
+                                <!-- Seta de direção -->
+                                <g id="windNeedle" style="transform-origin: 50px 50px; transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);">
+                                    <polygon points="50,18 44,36 50,32 56,36" fill="#3b82f6"/>
+                                    <line x1="50" y1="32" x2="50" y2="72" stroke="#3b82f6" stroke-width="2" stroke-linecap="round"/>
+                                    <circle cx="50" cy="50" r="3.5" fill="#0b0e14" stroke="#3b82f6" stroke-width="2"/>
+                                </g>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="pt-3 border-t border-[#1f2937] flex items-center justify-between text-xs">
+                        <span class="text-gray-500">Rajada máx. do dia</span>
+                        <span id="maxDailyGust" class="text-gray-200 mono font-medium">--.- km/h</span>
+                    </div>
+                </div>
+
+                <!-- Cartão: Precipitação -->
+                <div class="card p-5 flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-400">Precipitação</span>
+                        <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M20 16.2A4.5 4.5 0 0017.5 8h-1.8A7 7 0 104 14.9M8 19v2m4-4v4m4-2v2"/>
+                        </svg>
+                    </div>
+                    <div class="my-3">
+                        <div class="flex items-baseline gap-1">
+                            <span id="rainRate" class="text-4xl font-semibold tracking-tight mono text-white">-.-</span>
+                            <span class="text-sm text-gray-400">mm/h</span>
+                        </div>
+                        <p class="text-xs text-gray-400 mt-1">Evento atual: <span id="rainEvent" class="text-cyan-400 mono font-medium">-.- mm</span></p>
+                    </div>
+                    <div class="grid grid-cols-3 gap-x-2 gap-y-1.5 pt-3 border-t border-[#1f2937] text-[11px]">
+                        <div><span class="text-gray-500 block">Hora</span><span id="rainHourly" class="mono text-gray-200">-- mm</span></div>
+                        <div><span class="text-gray-500 block">Dia</span><span id="rainDaily" class="mono text-gray-200">-- mm</span></div>
+                        <div><span class="text-gray-500 block">Semana</span><span id="rainWeekly" class="mono text-gray-200">-- mm</span></div>
+                        <div><span class="text-gray-500 block">Mês</span><span id="rainMonthly" class="mono text-gray-200">-- mm</span></div>
+                        <div class="col-span-2"><span class="text-gray-500 block">Ano</span><span id="rainYearly" class="mono text-gray-200">-- mm</span></div>
+                    </div>
+                </div>
+
+                <!-- Cartão: Pressão Atmosférica, Solar & UV -->
+                <div class="card p-5 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm text-gray-400">Pressão Atmosférica</span>
+                            <span id="pressureTrend" class="text-xs text-gray-400 flex items-center gap-1">Estável</span>
+                        </div>
+                        <div class="flex items-baseline gap-1">
+                            <span id="pressureRel" class="text-3xl font-semibold tracking-tight mono text-white">----.-</span>
+                            <span class="text-sm text-gray-400">hPa</span>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-0.5">Absoluta: <span id="pressureAbs" class="mono text-gray-300">----.- hPa</span></p>
+                    </div>
+
+                    <div class="pt-3 mt-3 border-t border-[#1f2937] space-y-2.5">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="text-gray-400">Radiação Solar</span>
+                            <span id="solarRad" class="mono text-amber-300 font-medium">--- W/m²</span>
+                        </div>
+                        <div>
+                            <div class="flex items-center justify-between text-xs mb-1">
+                                <span class="text-gray-400">Índice UV</span>
+                                <span id="uvBadge" class="mono font-medium text-emerald-400">0 (Baixo)</span>
+                            </div>
+                            <div class="w-full h-1.5 bg-[#0b0e14] rounded-full overflow-hidden">
+                                <div id="uvBar" class="h-full bg-emerald-400 rounded-full transition-all duration-500" style="width: 10%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECÇÃO 2: INTERIOR, QUALIDADE DO AR (WH46D) E RAIOS (WH57) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            
+            <!-- Qualidade do Ar Interior (WH46D) - 6 colunas -->
+            <div class="lg:col-span-6 card p-5 flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h2 class="text-xs font-semibold uppercase tracking-widest text-gray-400 flex items-center gap-2">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                            Qualidade do Ar — Sensor WH46D
+                        </h2>
+                    </div>
+                    <span id="co2StatusBadge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Excelente</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center mb-4">
+                    <div class="bg-[#0b0e14] rounded-xl p-4 border border-[#1f2937]">
+                        <span class="text-xs text-gray-400 block mb-1">Dióxido de Carbono (CO₂)</span>
+                        <div class="flex items-baseline gap-1.5">
+                            <span id="wh46dCo2" class="text-4xl font-semibold mono text-white">---</span>
+                            <span class="text-xs text-gray-400">ppm</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-[#1f2937] rounded-full overflow-hidden mt-3">
+                            <div id="co2Bar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 30%"></div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div class="bg-[#0b0e14] rounded-xl p-3 border border-[#1f2937]">
+                            <span class="text-[11px] text-gray-500 block">Temp. WH46D</span>
+                            <span id="wh46dTemp" class="text-lg font-medium mono text-white">--.-°C</span>
+                        </div>
+                        <div class="bg-[#0b0e14] rounded-xl p-3 border border-[#1f2937]">
+                            <span class="text-[11px] text-gray-500 block">Hum. WH46D</span>
+                            <span id="wh46dHum" class="text-lg font-medium mono text-white">--%</span>
+                        </div>
+                        <div class="col-span-2 bg-[#0b0e14] rounded-xl px-3 py-2 border border-[#1f2937] flex items-center justify-between text-xs">
+                            <span class="text-gray-400">Ventilação recomendada</span>
+                            <span id="ventilationAdvice" class="text-emerald-400 font-medium">Ar renovado</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Partículas PM1.0, PM2.5, PM4.0, PM10 -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-3 border-t border-[#1f2937]">
+                    <div class="text-center p-2 rounded-lg bg-[#0b0e14]/60">
+                        <span class="text-[11px] text-gray-500 block">PM1.0</span>
+                        <span id="pm1" class="text-sm font-semibold mono text-gray-200">--.-</span>
+                        <span class="text-[10px] text-gray-500">µg/m³</span>
+                    </div>
+                    <div class="text-center p-2 rounded-lg bg-[#0b0e14]/60">
+                        <span class="text-[11px] text-gray-500 block">PM2.5</span>
+                        <span id="pm25" class="text-sm font-semibold mono text-gray-200">--.-</span>
+                        <span class="text-[10px] text-gray-500">µg/m³</span>
+                    </div>
+                    <div class="text-center p-2 rounded-lg bg-[#0b0e14]/60">
+                        <span class="text-[11px] text-gray-500 block">PM4.0</span>
+                        <span id="pm4" class="text-sm font-semibold mono text-gray-200">--.-</span>
+                        <span class="text-[10px] text-gray-500">µg/m³</span>
+                    </div>
+                    <div class="text-center p-2 rounded-lg bg-[#0b0e14]/60">
+                        <span class="text-[11px] text-gray-500 block">PM10</span>
+                        <span id="pm10" class="text-sm font-semibold mono text-gray-200">--.-</span>
+                        <span class="text-[10px] text-gray-500">µg/m³</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Descargas Elétricas / Trovoadas (WH57) - 3 colunas -->
+            <div id="lightningCard" class="lg:col-span-3 card p-5 flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-xs font-semibold uppercase tracking-widest text-gray-400 flex items-center gap-2">
+                        <span id="lightningDot" class="w-1.5 h-1.5 rounded-full bg-purple-500"></span>
+                        Raios — WH57
+                    </h2>
+                    <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                    </svg>
+                </div>
+
+                <div class="my-2">
+                    <span class="text-xs text-gray-400 block">Distância do último raio</span>
+                    <div class="flex items-baseline gap-1 mt-1">
+                        <span id="lightningDist" class="text-4xl font-semibold mono text-white">--</span>
+                        <span class="text-sm text-gray-400">km</span>
+                    </div>
+                    <p id="lightningAlert" class="text-xs text-gray-400 mt-1.5">Sem atividade próxima</p>
+                </div>
+
+                <div class="space-y-2 pt-3 border-t border-[#1f2937] text-xs">
+                    <div class="flex items-center justify-between">
+                        <span class="text-gray-500">Raios (hoje / 24h)</span>
+                        <span id="lightningCount" class="mono font-medium text-gray-200">0</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-gray-500">Última deteção</span>
+                        <span id="lightningTime" class="mono text-gray-300 text-[11px]">--/-- --:--</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interior (Consola HP2561) - 3 colunas -->
+            <div class="lg:col-span-3 card p-5 flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-xs font-semibold uppercase tracking-widest text-gray-400 flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                        Consola HP2561
+                    </h2>
+                    <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                    </svg>
+                </div>
+
+                <div class="space-y-4 my-2">
+                    <div>
+                        <span class="text-xs text-gray-400 block">Temperatura Interior</span>
+                        <div class="flex items-baseline gap-1 mt-0.5">
+                            <span id="intTemp" class="text-4xl font-semibold mono text-white">--.-</span>
+                            <span class="text-xl text-gray-400">°C</span>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="text-xs text-gray-400 block">Humidade Interior</span>
+                        <div class="flex items-baseline gap-1 mt-0.5">
+                            <span id="intHum" class="text-2xl font-semibold mono text-gray-200">--</span>
+                            <span class="text-sm text-gray-400">%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t border-[#1f2937] flex items-center justify-between text-xs">
+                    <span class="text-gray-500">Ambiente</span>
+                    <span id="intComfort" class="text-emerald-400 font-medium">Confortável</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECÇÃO 3: GRÁFICOS INTERATIVOS (ÚLTIMAS 24H) -->
+        <section class="card p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                <div>
+                    <h2 class="text-xs font-semibold uppercase tracking-widest text-gray-400 flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
+                        Histórico das Últimas 24 Horas
+                    </h2>
+                    <p class="text-xs text-gray-500 mt-0.5">Selecione a métrica para visualizar a evolução</p>
+                </div>
+
+                <div class="flex flex-wrap gap-1.5 bg-[#0b0e14] p-1 rounded-xl border border-[#1f2937]">
+                    <button data-chart="temp" class="chart-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-blue-500/20 text-blue-400 transition">Temperatura</button>
+                    <button data-chart="humidity" class="chart-tab px-3 py-1.5 rounded-lg text-xs font-medium text-gray-400 hover:text-white transition">Humidade</button>
+                    <button data-chart="pressure" class="chart-tab px-3 py-1.5 rounded-lg text-xs font-medium text-gray-400 hover:text-white transition">Pressão</button>
+                    <button data-chart="co2" class="chart-tab px-3 py-1.5 rounded-lg text-xs font-medium text-gray-400 hover:text-white transition">CO₂ (WH46D)</button>
+                </div>
+            </div>
+
+            <div class="relative w-full h-64 sm:h-72">
+                <canvas id="historyChart"></canvas>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Rodapé -->
+    <footer class="border-t border-[#1f2937] py-4 px-4 text-center text-xs text-gray-500">
+        Ecowitt HP2561 • WH46D • WH57 — Dashboard estático minimalista. Os teus dados de API ficam guardados apenas no teu navegador.
+    </footer>
+
+    <!-- Modal de Definições (API Ecowitt) -->
+    <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-[#131822] border border-[#1f2937] rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-[#1f2937] pb-4">
+                <div>
+                    <h3 class="text-lg font-semibold text-white">Configuração Ecowitt API v3</h3>
+                    <p class="text-xs text-gray-400 mt-0.5">Liga diretamente à tua estação em ecowitt.net</p>
+                </div>
+                <button id="closeSettingsBtn" class="text-gray-400 hover:text-white p-1">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Instrução rápida -->
+            <div class="bg-blue-500/10 border border-blue-500/20 rounded-xl p-3.5 text-xs text-blue-200 space-y-1">
+                <p class="font-semibold text-blue-300">Como obter as chaves?</p>
+                <p>1. Acede a <strong>ecowitt.net</strong> e inicia sessão na tua conta.</p>
+                <p>2. Vai a <strong>Menu → API → Create</strong> para gerar a <em>Application Key</em> e a <em>API Key</em>.</p>
+                <p>3. O <em>MAC Address</em> encontra-se em <strong>Menu → Devices</strong> (ex: <code>AA:BB:CC:DD:EE:FF</code>).</p>
+            </div>
+
+            <form id="settingsForm" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-gray-300 mb-1.5">Nome da Estação (opcional)</label>
+                    <input type="text" id="inputStationName" placeholder="Ex: Minha Estação HP2561" class="w-full bg-[#0b0e14] border border-[#1f2937] rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-300 mb-1.5">Application Key</label>
+                    <input type="text" id="inputAppKey" placeholder="Ex: 1234567890ABCDEF..." class="w-full bg-[#0b0e14] border border-[#1f2937] rounded-xl px-3.5 py-2.5 text-sm text-white mono focus:outline-none focus:border-blue-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-300 mb-1.5">API Key</label>
+                    <input type="password" id="inputApiKey" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" class="w-full bg-[#0b0e14] border border-[#1f2937] rounded-xl px-3.5 py-2.5 text-sm text-white mono focus:outline-none focus:border-blue-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-300 mb-1.5">MAC Address</label>
+                    <input type="text" id="inputMac" placeholder="AA:BB:CC:DD:EE:FF" class="w-full bg-[#0b0e14] border border-[#1f2937] rounded-xl px-3.5 py-2.5 text-sm text-white mono uppercase focus:outline-none focus:border-blue-500">
+                </div>
+
+                <div class="flex items-center justify-between pt-2">
+                    <label class="flex items-center gap-2.5 cursor-pointer text-sm text-gray-300">
+                        <input type="checkbox" id="inputDemoMode" class="w-4 h-4 rounded border-gray-600 bg-[#0b0e14] text-blue-500 focus:ring-0">
+                        Ativar Modo Demonstração
+                    </label>
+                    <button type="button" id="clearDataBtn" class="text-xs text-red-400 hover:text-red-300 underline">Limpar dados guardados</button>
+                </div>
+
+                <p class="text-[11px] text-gray-500 leading-relaxed">
+                    🔒 <strong>Privacidade:</strong> Todas as chaves são guardadas exclusivamente no <code>localStorage</code> do teu navegador. Não são enviadas para nenhum servidor de terceiros — ideal para alojar gratuitamente no GitHub Pages, Cloudflare Pages ou Netlify.
+                </p>
+
+                <div class="flex justify-end gap-2 pt-3 border-t border-[#1f2937]">
+                    <button type="button" id="cancelSettingsBtn" class="px-4 py-2 rounded-xl text-sm text-gray-300 hover:text-white transition">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium transition">Guardar & Ligar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // ESTADO E CONFIGURAÇÃO
+        // ==========================================
+        const STORAGE_KEY = 'ecowitt_hp2561_config_v1';
+        let chartInstance = null;
+        let activeChartMetric = 'temp';
+        let refreshTimer = null;
+
+        let config = {
+            stationName: 'Estação Ecowitt HP2561',
+            appKey: '',
+            apiKey: '',
+            mac: '',
+            demoMode: true
+        };
+
+        let historyData = {
+            labels: [],
+            temp: [],
+            humidity: [],
+            pressure: [],
+            co2: []
+        };
+
+        // ==========================================
+        // UTILITÁRIOS
+        // ==========================================
+        function showToast(msg, type = 'info') {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMsg');
+            const toastIcon = document.getElementById('toastIcon');
+            toastMsg.textContent = msg;
+            toastIcon.className = `w-2 h-2 rounded-full ${type === 'error' ? 'bg-red-400' : type === 'success' ? 'bg-emerald-400' : 'bg-blue-400'}`;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3500);
+        }
+
+        function degToCompass(deg) {
+            if (deg === null || isNaN(deg)) return '--';
+            const directions = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSO', 'SO', 'OSO', 'O', 'ONO', 'NO', 'NNO'];
+            return directions[Math.round(deg / 22.5) % 16];
+        }
+
+        function formatTime(date = new Date()) {
+            return date.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        }
+
+        function formatTimestamp(unixSeconds) {
+            if (!unixSeconds) return '--/-- --:--';
+            const d = new Date(unixSeconds * 1000);
+            return d.toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit' }) + ' ' +
+                   d.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function safeNum(obj, fallback = null) {
+            if (obj === undefined || obj === null) return fallback;
+            const val = typeof obj === 'object' ? obj.value : obj;
+            const num = parseFloat(val);
+            return isNaN(num) ? fallback : num;
+        }
+
+        // ==========================================
+        // CARREGAR / GUARDAR CONFIGURAÇÃO
+        // ==========================================
+        function loadConfig() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    config = { ...config, ...JSON.parse(saved) };
+                }
+            } catch (e) {
+                console.warn('Erro ao ler localStorage:', e);
+            }
+            document.getElementById('stationName').textContent = config.stationName || 'Estação Ecowitt HP2561';
+            updateStatusBadge();
+        }
+
+        function saveConfig() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+            } catch (e) {
+                console.warn('Erro ao guardar localStorage:', e);
+            }
+        }
+
+        function updateStatusBadge() {
+            const dot = document.getElementById('statusDot');
+            const text = document.getElementById('statusText');
+            const badge = document.getElementById('statusBadge');
+
+            if (config.demoMode || !config.appKey || !config.apiKey || !config.mac) {
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 animate-soft-pulse';
+                text.textContent = 'Modo Demo';
+                badge.className = 'inline-flex items-center gap-1.5 font-medium text-amber-400';
+            } else {
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-soft-pulse';
+                text.textContent = 'Live API';
+                badge.className = 'inline-flex items-center gap-1.5 font-medium text-emerald-400';
+            }
+        }
+
+        // ==========================================
+        // DADOS DE DEMONSTRAÇÃO REALISTAS
+        // ==========================================
+        function generateDemoData() {
+            const now = new Date();
+            const hour = now.getHours();
+            const baseTemp = 14.5 + Math.sin((hour - 6) * Math.PI / 12) * 4;
+            const rand = (n) => (Math.random() - 0.5) * n;
+
+            const data = {
+                outdoor: {
+                    temp: +(baseTemp + rand(0.6)).toFixed(1),
+                    feelsLike: +(baseTemp - 0.8 + rand(0.4)).toFixed(1),
+                    dewPoint: +(baseTemp - 3.5 + rand(0.5)).toFixed(1),
+                    humidity: Math.round(74 + rand(6))
+                },
+                wind: {
+                    speed: +(12.4 + rand(4)).toFixed(1),
+                    gust: +(18.9 + rand(5)).toFixed(1),
+                    maxDailyGust: 31.2,
+                    direction: Math.round(315 + rand(25)) % 360
+                },
+                rain: {
+                    rate: 0.0,
+                    event: 1.4,
+                    hourly: 0.2,
+                    daily: 3.6,
+                    weekly: 14.8,
+                    monthly: 62.5,
+                    yearly: 488.2
+                },
+                solar: {
+                    radiation: hour >= 8 && hour <= 17 ? Math.round(280 + rand(80)) : 0,
+                    uv: hour >= 9 && hour <= 16 ? Math.round(2 + Math.random()) : 0
+                },
+                pressure: {
+                    relative: +(1018.4 + rand(0.8)).toFixed(1),
+                    absolute: +(1014.1 + rand(0.8)).toFixed(1),
+                    trend: 'Estável'
+                },
+                indoor: {
+                    temp: +(20.2 + rand(0.3)).toFixed(1),
+                    humidity: Math.round(52 + rand(3))
+                },
+                wh46d: {
+                    co2: Math.round(545 + rand(35)),
+                    temp: +(20.4 + rand(0.2)).toFixed(1),
+                    humidity: Math.round(51 + rand(2)),
+                    pm1: +(4.2 + rand(0.8)).toFixed(1),
+                    pm25: +(6.8 + rand(1.2)).toFixed(1),
+                    pm4: +(8.1 + rand(1.5)).toFixed(1),
+                    pm10: +(10.4 + rand(2.0)).toFixed(1)
+                },
+                wh57: {
+                    distance: 24,
+                    count: 3,
+                    time: Math.floor(Date.now() / 1000) - 5400 // há 1h30
+                }
+            };
+
+            // Gerar histórico de 24h realista
+            historyData = { labels: [], temp: [], humidity: [], pressure: [], co2: [] };
+            for (let i = 23; i >= 0; i--) {
+                const d = new Date(now.getTime() - i * 3600000);
+                historyData.labels.push(d.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' }));
+                const h = d.getHours();
+                const t = +(14.2 + Math.sin((h - 6) * Math.PI / 12) * 3.8 + rand(0.5)).toFixed(1);
+                historyData.temp.push(t);
+                historyData.humidity.push(Math.round(76 - Math.sin((h - 6) * Math.PI / 12) * 12 + rand(4)));
+                historyData.pressure.push(+(1017.5 + Math.cos(i / 6) * 2.2 + rand(0.4)).toFixed(1));
+                historyData.co2.push(Math.round(520 + Math.sin((h - 2) * Math.PI / 12) * 140 + rand(25)));
+            }
+
+            return data;
+        }
+
+        // ==========================================
+        // INTEGRAÇÃO COM ECOWITT CLOUD API v3
+        // ==========================================
+        async function fetchRealTimeEcowitt() {
+            const url = `https://api.ecowitt.net/api/v3/device/real_time?application_key=${encodeURIComponent(config.appKey)}&api_key=${encodeURIComponent(config.apiKey)}&mac=${encodeURIComponent(config.mac)}&call_back=all&temp_unitid=1&pressure_unitid=3&wind_speed_unitid=7&rain_unitid=12`;
+
+            const response = await fetch(url);
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const json = await response.json();
+
+            if (json.code !== 0 || !json.data) {
+                throw new Error(json.msg || 'Resposta inválida da API Ecowitt');
+            }
+
+            const d = json.data;
+            const co2Ch = d.indoor_co2 || d.co2_aqi_combo_ch1 || d.co2_ch1 || {};
+
+            return {
+                outdoor: {
+                    temp: safeNum(d.outdoor?.temperature),
+                    feelsLike: safeNum(d.outdoor?.feels_like),
+                    dewPoint: safeNum(d.outdoor?.dew_point),
+                    humidity: safeNum(d.outdoor?.humidity)
+                },
+                wind: {
+                    speed: safeNum(d.wind?.wind_speed),
+                    gust: safeNum(d.wind?.wind_gust),
+                    maxDailyGust: safeNum(d.wind?.max_daily_gust),
+                    direction: safeNum(d.wind?.wind_direction)
+                },
+                rain: {
+                    rate: safeNum(d.rainfall?.rain_rate, 0),
+                    event: safeNum(d.rainfall?.event, 0),
+                    hourly: safeNum(d.rainfall?.hourly, 0),
+                    daily: safeNum(d.rainfall?.daily, 0),
+                    weekly: safeNum(d.rainfall?.weekly, 0),
+                    monthly: safeNum(d.rainfall?.monthly, 0),
+                    yearly: safeNum(d.rainfall?.yearly, 0)
+                },
+                solar: {
+                    radiation: safeNum(d.solar_and_uvi?.solar, 0),
+                    uv: safeNum(d.solar_and_uvi?.uvi, 0)
+                },
+                pressure: {
+                    relative: safeNum(d.pressure?.relative),
+                    absolute: safeNum(d.pressure?.absolute),
+                    trend: 'Atualizado'
+                },
+                indoor: {
+                    temp: safeNum(d.indoor?.temperature),
+                    humidity: safeNum(d.indoor?.humidity)
+                },
+                wh46d: {
+                    co2: safeNum(co2Ch.co2 ?? d.indoor_co2?.co2),
+                    temp: safeNum(co2Ch.temperature ?? d.indoor_co2?.temperature ?? d.indoor?.temperature),
+                    humidity: safeNum(co2Ch.humidity ?? d.indoor_co2?.humidity ?? d.indoor?.humidity),
+                    pm1: safeNum(co2Ch.pm1 ?? d.pm25_ch1?.pm25),
+                    pm25: safeNum(co2Ch.pm25 ?? d.pm25_ch1?.pm25),
+                    pm4: safeNum(co2Ch.pm4),
+                    pm10: safeNum(co2Ch.pm10)
+                },
+                wh57: {
+                    distance: safeNum(d.lightning?.distance),
+                    count: safeNum(d.lightning?.count, 0),
+                    time: safeNum(d.lightning?.distance?.time ?? d.lightning?.time)
+                }
+            };
+        }
+
+        // ==========================================
+        // ATUALIZAÇÃO DA INTERFACE (DOM)
+        // ==========================================
+        function renderDashboard(data) {
+            // Exterior
+            document.getElementById('extTemp').textContent = data.outdoor.temp !== null ? data.outdoor.temp.toFixed(1) : '--.-';
+            document.getElementById('extFeelsLike').textContent = data.outdoor.feelsLike !== null ? `${data.outdoor.feelsLike.toFixed(1)}°C` : '--.-°C';
+            document.getElementById('extHumidity').textContent = data.outdoor.humidity !== null ? `${Math.round(data.outdoor.humidity)}%` : '--%';
+            document.getElementById('extDewPoint').textContent = data.outdoor.dewPoint !== null ? `${data.outdoor.dewPoint.toFixed(1)}°C` : '--.-°C';
+
+            // Vento
+            document.getElementById('windSpeed').textContent = data.wind.speed !== null ? data.wind.speed.toFixed(1) : '--.-';
+            document.getElementById('windGust').textContent = data.wind.gust !== null ? `${data.wind.gust.toFixed(1)} km/h` : '--.- km/h';
+            document.getElementById('maxDailyGust').textContent = data.wind.maxDailyGust !== null ? `${data.wind.maxDailyGust.toFixed(1)} km/h` : '--.- km/h';
+            
+            const deg = data.wind.direction;
+            document.getElementById('windDirText').textContent = deg !== null ? `${degToCompass(deg)} • ${Math.round(deg)}°` : '-- • ---°';
+            document.getElementById('windNeedle').style.transform = `rotate(${deg || 0}deg)`;
+
+            // Precipitação
+            document.getElementById('rainRate').textContent = data.rain.rate.toFixed(1);
+            document.getElementById('rainEvent').textContent = `${data.rain.event.toFixed(1)} mm`;
+            document.getElementById('rainHourly').textContent = `${data.rain.hourly.toFixed(1)} mm`;
+            document.getElementById('rainDaily').textContent = `${data.rain.daily.toFixed(1)} mm`;
+            document.getElementById('rainWeekly').textContent = `${data.rain.weekly.toFixed(1)} mm`;
+            document.getElementById('rainMonthly').textContent = `${data.rain.monthly.toFixed(1)} mm`;
+            document.getElementById('rainYearly').textContent = `${data.rain.yearly.toFixed(1)} mm`;
+
+            // Pressão, Solar e UV
+            document.getElementById('pressureRel').textContent = data.pressure.relative !== null ? data.pressure.relative.toFixed(1) : '----.-';
+            document.getElementById('pressureAbs').textContent = data.pressure.absolute !== null ? `${data.pressure.absolute.toFixed(1)} hPa` : '----.- hPa';
+            document.getElementById('pressureTrend').textContent = data.pressure.trend;
+            document.getElementById('solarRad').textContent = `${Math.round(data.solar.radiation)} W/m²`;
+
+            const uv = Math.round(data.solar.uv);
+            const uvBadge = document.getElementById('uvBadge');
+            const uvBar = document.getElementById('uvBar');
+            let uvLabel = 'Baixo', uvColor = 'text-emerald-400', uvBg = 'bg-emerald-400';
+            if (uv >= 3 && uv <= 5) { uvLabel = 'Moderado'; uvColor = 'text-yellow-400'; uvBg = 'bg-yellow-400'; }
+            else if (uv >= 6 && uv <= 7) { uvLabel = 'Alto'; uvColor = 'text-orange-400'; uvBg = 'bg-orange-400'; }
+            else if (uv >= 8 && uv <= 10) { uvLabel = 'Muito Alto'; uvColor = 'text-red-400'; uvBg = 'bg-red-400'; }
+            else if (uv >= 11) { uvLabel = 'Extremo'; uvColor = 'text-purple-400'; uvBg = 'bg-purple-400'; }
+            uvBadge.textContent = `${uv} (${uvLabel})`;
+            uvBadge.className = `mono font-medium ${uvColor}`;
+            uvBar.className = `h-full rounded-full transition-all duration-500 ${uvBg}`;
+            uvBar.style.width = `${Math.min(100, Math.max(8, (uv / 11) * 100))}%`;
+
+            // Interior (Consola HP2561)
+            document.getElementById('intTemp').textContent = data.indoor.temp !== null ? data.indoor.temp.toFixed(1) : '--.-';
+            document.getElementById('intHum').textContent = data.indoor.humidity !== null ? Math.round(data.indoor.humidity) : '--';
+            const intComfort = document.getElementById('intComfort');
+            if (data.indoor.humidity >= 40 && data.indoor.humidity <= 60) {
+                intComfort.textContent = 'Confortável';
+                intComfort.className = 'text-emerald-400 font-medium';
+            } else if (data.indoor.humidity > 60) {
+                intComfort.textContent = 'Húmido';
+                intComfort.className = 'text-cyan-400 font-medium';
+            } else {
+                intComfort.textContent = 'Seco';
+                intComfort.className = 'text-amber-400 font-medium';
+            }
+
+            // WH46D (CO2 e Partículas)
+            const co2 = data.wh46d.co2;
+            document.getElementById('wh46dCo2').textContent = co2 !== null ? Math.round(co2) : '---';
+            document.getElementById('wh46dTemp').textContent = data.wh46d.temp !== null ? `${data.wh46d.temp.toFixed(1)}°C` : '--.-°C';
+            document.getElementById('wh46dHum').textContent = data.wh46d.humidity !== null ? `${Math.round(data.wh46d.humidity)}%` : '--%';
+            document.getElementById('pm1').textContent = data.wh46d.pm1 !== null ? data.wh46d.pm1.toFixed(1) : '--.-';
+            document.getElementById('pm25').textContent = data.wh46d.pm25 !== null ? data.wh46d.pm25.toFixed(1) : '--.-';
+            document.getElementById('pm4').textContent = data.wh46d.pm4 !== null ? data.wh46d.pm4.toFixed(1) : '--.-';
+            document.getElementById('pm10').textContent = data.wh46d.pm10 !== null ? data.wh46d.pm10.toFixed(1) : '--.-';
+
+            const co2Badge = document.getElementById('co2StatusBadge');
+            const co2Bar = document.getElementById('co2Bar');
+            const vent = document.getElementById('ventilationAdvice');
+            if (co2 !== null) {
+                co2Bar.style.width = `${Math.min(100, (co2 / 2000) * 100)}%`;
+                if (co2 < 800) {
+                    co2Badge.textContent = 'Bom';
+                    co2Badge.className = 'text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20';
+                    co2Bar.className = 'h-full bg-emerald-500 rounded-full transition-all duration-500';
+                    vent.textContent = 'Ar renovado';
+                    vent.className = 'text-emerald-400 font-medium';
+                } else if (co2 < 1200) {
+                    co2Badge.textContent = 'Moderado';
+                    co2Badge.className = 'text-xs font-medium px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20';
+                    co2Bar.className = 'h-full bg-amber-500 rounded-full transition-all duration-500';
+                    vent.textContent = 'Considerar arejar';
+                    vent.className = 'text-amber-400 font-medium';
+                } else {
+                    co2Badge.textContent = 'Mau';
+                    co2Badge.className = 'text-xs font-medium px-2.5 py-1 rounded-full bg-red-500/10 text-red-400 border border-red-500/20';
+                    co2Bar.className = 'h-full bg-red-500 rounded-full transition-all duration-500';
+                    vent.textContent = 'Arejar imediatamente';
+                    vent.className = 'text-red-400 font-medium';
+                }
+            }
+
+            // WH57 (Raios)
+            const dist = data.wh57.distance;
+            document.getElementById('lightningDist').textContent = dist !== null ? Math.round(dist) : '--';
+            document.getElementById('lightningCount').textContent = data.wh57.count ?? 0;
+            document.getElementById('lightningTime').textContent = formatTimestamp(data.wh57.time);
+
+            const lAlert = document.getElementById('lightningAlert');
+            const lCard = document.getElementById('lightningCard');
+            const lDot = document.getElementById('lightningDot');
+            if (dist !== null && dist <= 15) {
+                lAlert.textContent = '⚠️ Trovoada próxima!';
+                lAlert.className = 'text-xs text-red-400 font-medium mt-1.5';
+                lCard.style.borderColor = 'rgba(239, 68, 68, 0.5)';
+                lDot.className = 'w-1.5 h-1.5 rounded-full bg-red-500 animate-soft-pulse';
+            } else {
+                lAlert.textContent = 'Sem atividade próxima';
+                lAlert.className = 'text-xs text-gray-400 mt-1.5';
+                lCard.style.borderColor = '#1f2937';
+                lDot.className = 'w-1.5 h-1.5 rounded-full bg-purple-500';
+            }
+
+            document.getElementById('lastUpdate').textContent = `Atualizado: ${formatTime()}`;
+        }
+
+        // ==========================================
+        // GRÁFICO INTERATIVO (CHART.JS)
+        // ==========================================
+        function renderChart(metric = activeChartMetric) {
+            activeChartMetric = metric;
+            const ctx = document.getElementById('historyChart').getContext('2d');
+
+            const meta = {
+                temp: { label: 'Temperatura Exterior (°C)', color: '#3b82f6', bg: 'rgba(59, 130, 246, 0.12)', data: historyData.temp },
+                humidity: { label: 'Humidade Exterior (%)', color: '#06b6d4', bg: 'rgba(6, 182, 212, 0.12)', data: historyData.humidity },
+                pressure: { label: 'Pressão Relativa (hPa)', color: '#8b5cf6', bg: 'rgba(139, 92, 246, 0.12)', data: historyData.pressure },
+                co2: { label: 'CO₂ Interior — WH46D (ppm)', color: '#10b981', bg: 'rgba(16, 185, 129, 0.12)', data: historyData.co2 }
+            }[metric];
+
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: historyData.labels,
+                    datasets: [{
+                        label: meta.label,
+                        data: meta.data,
+                        borderColor: meta.color,
+                        backgroundColor: meta.bg,
+                        borderWidth: 2,
+                        tension: 0.35,
+                        fill: true,
+                        pointRadius: 0,
+                        pointHoverRadius: 5,
+                        pointHoverBackgroundColor: meta.color
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#131822',
+                            borderColor: '#374151',
+                            borderWidth: 1,
+                            titleColor: '#9ca3af',
+                            bodyColor: '#f9fafb',
+                            padding: 10,
+                            displayColors: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#6b7280', maxTicksLimit: 8, font: { family: 'JetBrains Mono', size: 10 } }
+                        },
+                        y: {
+                            grid: { color: 'rgba(31, 41, 55, 0.6)' },
+                            ticks: { color: '#6b7280', font: { family: 'JetBrains Mono', size: 10 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ==========================================
+        // FLUXO PRINCIPAL DE ATUALIZAÇÃO
+        // ==========================================
+        async function refreshData(manual = false) {
+            const icon = document.getElementById('refreshIcon');
+            icon.classList.add('animate-spin');
+            document.getElementById('errorBanner').classList.add('hidden');
+
+            try {
+                let data;
+                if (config.demoMode || !config.appKey || !config.apiKey || !config.mac) {
+                    data = generateDemoData();
+                    if (manual) showToast('Dados de demonstração atualizados');
+                } else {
+                    data = await fetchRealTimeEcowitt();
+                    // Se ainda não houver histórico carregado em modo Live, inicializa com o ponto atual
+                    const label = new Date().toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+                    if (historyData.labels.length === 0) {
+                        generateDemoData(); // Base visual até acumular pontos reais
+                    } else {
+                        historyData.labels.push(label);
+                        historyData.temp.push(data.outdoor.temp);
+                        historyData.humidity.push(data.outdoor.humidity);
+                        historyData.pressure.push(data.pressure.relative);
+                        historyData.co2.push(data.wh46d.co2);
+                        if (historyData.labels.length > 24) {
+                            Object.values(historyData).forEach(arr => arr.shift());
+                        }
+                    }
+                    if (manual) showToast('Dados ao vivo atualizados da Ecowitt', 'success');
+                }
+
+                renderDashboard(data);
+                renderChart(activeChartMetric);
+            } catch (err) {
+                console.error(err);
+                const banner = document.getElementById('errorBanner');
+                document.getElementById('errorBannerText').textContent = `Não foi possível obter dados da API Ecowitt: ${err.message}. Verifica as tuas chaves nas Definições.`;
+                banner.classList.remove('hidden');
+                showToast('Erro ao ligar à API Ecowitt', 'error');
+            } finally {
+                setTimeout(() => icon.classList.remove('animate-spin'), 400);
+            }
+        }
+
+        // ==========================================
+        // EVENT LISTENERS (UI & MODAL)
+        // ==========================================
+        document.getElementById('refreshBtn').addEventListener('click', () => refreshData(true));
+
+        const modal = document.getElementById('settingsModal');
+        function openSettings() {
+            document.getElementById('inputStationName').value = config.stationName || '';
+            document.getElementById('inputAppKey').value = config.appKey || '';
+            document.getElementById('inputApiKey').value = config.apiKey || '';
+            document.getElementById('inputMac').value = config.mac || '';
+            document.getElementById('inputDemoMode').checked = config.demoMode;
+            modal.classList.remove('hidden');
+        }
+        function closeSettings() {
+            modal.classList.add('hidden');
+        }
+
+        document.getElementById('settingsBtn').addEventListener('click', openSettings);
+        document.getElementById('closeSettingsBtn').addEventListener('click', closeSettings);
+        document.getElementById('cancelSettingsBtn').addEventListener('click', closeSettings);
+
+        document.getElementById('settingsForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            config.stationName = document.getElementById('inputStationName').value.trim() || 'Estação Ecowitt HP2561';
+            config.appKey = document.getElementById('inputAppKey').value.trim();
+            config.apiKey = document.getElementById('inputApiKey').value.trim();
+            config.mac = document.getElementById('inputMac').value.trim().toUpperCase();
+            config.demoMode = document.getElementById('inputDemoMode').checked;
+
+            // Se o utilizador preencheu tudo, desliga demo automaticamente se não forçou
+            saveConfig();
+            document.getElementById('stationName').textContent = config.stationName;
+            updateStatusBadge();
+            closeSettings();
+            refreshData(true);
+        });
+
+        document.getElementById('clearDataBtn').addEventListener('click', () => {
+            localStorage.removeItem(STORAGE_KEY);
+            config = { stationName: 'Estação Ecowitt HP2561', appKey: '', apiKey: '', mac: '', demoMode: true };
+            openSettings();
+            updateStatusBadge();
+            refreshData(false);
+            showToast('Dados locais limpos');
+        });
+
+        // Troca de tabs dos gráficos
+        document.querySelectorAll('.chart-tab').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.chart-tab').forEach(b => {
+                    b.className = 'chart-tab px-3 py-1.5 rounded-lg text-xs font-medium text-gray-400 hover:text-white transition';
+                });
+                btn.className = 'chart-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-blue-500/20 text-blue-400 transition';
+                renderChart(btn.dataset.chart);
+            });
+        });
+
+        // Inicialização
+        window.addEventListener('DOMContentLoaded', () => {
+            loadConfig();
+            refreshData(false);
+            // Atualização automática a cada 60 segundos
+            refreshTimer = setInterval(() => refreshData(false), 60000);
+        });
+    </script>
+</body>
+</html>
