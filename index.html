@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Estação Meteorológica • Ecowitt HP2561</title>
+  <link rel="icon" type="image/png" href="logo.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script>
@@ -39,7 +40,9 @@
 
     <!-- Cabeçalho -->
     <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-800/80">
-      <div>
+      <div class="flex items-center gap-3.5">
+        <img src="logo.png" alt="Estação Meteorológica São Pedro • Figueira da Foz" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full object-cover border border-zinc-800/80 shrink-0" />
+        <div>
         <div class="flex items-center gap-3">
           <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-white">Estação Meteorológica - São Pedro - 40.1266610° N, 8.8596430° W</h1>
           <span id="status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-zinc-800 text-zinc-400 border border-zinc-700">
@@ -57,6 +60,7 @@
           <span>• Ecowitt HP2561 • WH46D (CO₂ / Ar Interior) • WH57 (Raios)</span>
           <span id="last-updated" class="ml-1 text-zinc-500">• A aguardar leitura...</span>
         </p>
+        </div>
       </div>
 
       <div class="flex items-center gap-2">
