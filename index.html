@@ -196,6 +196,16 @@
             <span class="text-zinc-500">Duração do Dia</span>
             <span id="day-length" class="text-zinc-200 font-medium">--h --m</span>
           </div>
+          <div class="col-span-2 pt-1">
+            <div class="flex items-center justify-between text-[10px] text-zinc-500 mb-1.5">
+              <span>Progresso Solar</span>
+              <span id="sun-progress-label" class="text-zinc-300 font-medium">--%</span>
+            </div>
+            <div class="relative h-1.5 w-full rounded-full bg-zinc-800/90">
+              <div id="sun-progress-bar" class="h-full rounded-full bg-gradient-to-r from-amber-500 via-yellow-400 to-orange-500 transition-all duration-700" style="width: 0%"></div>
+              <span id="sun-progress-dot" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-amber-300 ring-2 ring-zinc-950 shadow-[0_0_8px_rgba(252,211,77,0.85)] transition-all duration-700 hidden" style="left: 0%"></span>
+            </div>
+          </div>
           <div class="col-span-2 pt-2 border-t border-zinc-800/60 space-y-1">
             <div class="flex items-center justify-between">
               <span class="text-zinc-500">Golden Hour (Manhã)</span>
@@ -434,6 +444,8 @@
       return {
         sunrise: formatTime(sunriseDt),
         sunset: formatTime(sunsetDt),
+        sunriseDt,
+        sunsetDt,
         dayLength,
         goldenMorningEnd: formatTime(goldenMorningEndDt),
         goldenEveningStart: formatTime(goldenEveningStartDt),
@@ -469,13 +481,14 @@
       const {
         sunrise,
         sunset,
+        sunriseDt,
+        sunsetDt,
         dayLength,
         goldenMorningEnd,
         goldenEveningStart,
         blueMorningStart,
         blueEveningEnd
       } = calcSunTimes(now, STATION_LAT, STATION_LNG);
-
       $('sunrise-time').textContent = sunrise;
       $('sunset-time').textContent = sunset;
       $('day-length').textContent = dayLength;
@@ -484,6 +497,31 @@
       $('blue-morning').textContent = `${blueMorningStart} – ${sunrise}`;
       $('blue-evening').textContent = `${sunset} – ${blueEveningEnd}`;
       $('moon-phase').textContent = getMoonPhase(now);
+      // Barra de progresso do sol
+      const bar = $('sun-progress-bar');
+      const dot = $('sun-progress-dot');
+      const label = $('sun-progress-label');
+
+      if (sunriseDt && sunsetDt) {
+        const total = sunsetDt.getTime() - sunriseDt.getTime();
+        const elapsed = now.getTime() - sunriseDt.getTime();
+
+        if (elapsed <= 0) {
+          bar.style.width = '0%';
+          dot.classList.add('hidden');
+          label.textContent = 'Antes do nascer';
+        } else if (elapsed >= total) {
+          bar.style.width = '100%';
+          dot.classList.add('hidden');
+          label.textContent = 'Noite';
+        } else {
+          const pct = Math.max(0, Math.min(100, (elapsed / total) * 100));
+          bar.style.width = `${pct.toFixed(1)}%`;
+          dot.style.left = `${pct.toFixed(1)}%`;
+          dot.classList.remove('hidden');
+          label.textContent = `${Math.round(pct)}% do dia`;
+        }
+      }
     }
 
     function setStatus(type, text) {
