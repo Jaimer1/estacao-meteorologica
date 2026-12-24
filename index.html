@@ -66,9 +66,12 @@
     <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
       <!-- Temperatura Exterior -->
       <div class="card p-5 flex flex-col justify-between">
-        <div class="flex items-center justify-between text-zinc-400 text-xs uppercase tracking-wider">
+        <div class="flex items-center justify-between text-zinc-400 text-xs uppercase tracking-wider gap-2">
           <span>Exterior</span>
-          <span>Temp / Hum</span>
+          <div class="flex items-center gap-1.5 normal-case tracking-normal">
+            <span id="out-temp-trend" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-zinc-800 text-zinc-400 border border-zinc-700">--</span>
+            <span id="out-hum-trend" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-zinc-800 text-zinc-400 border border-zinc-700">--</span>
+          </div>
         </div>
         <div class="mt-3 flex items-end justify-between gap-2">
           <div class="flex items-baseline gap-2">
@@ -357,6 +360,7 @@
     let currentOutTempC = null;
     let currentGustKmh = 0;
     let currentPressureHpa = null;
+    let currentOutHum = null;
 
     let tempHumChartInstance = null;
     let windChartInstance = null;
@@ -515,6 +519,46 @@
       } else {
         el.textContent = `→ Estável`;
         el.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-zinc-800 text-zinc-300 border border-zinc-700 normal-case tracking-normal";
+      }
+    }
+
+    function updateTempTrend(currentTemp, pastTemp) {
+      const el = $('out-temp-trend');
+      if (currentTemp === null || pastTemp === null || isNaN(currentTemp) || isNaN(pastTemp)) {
+        el.textContent = '--';
+        el.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-zinc-800 text-zinc-400 border border-zinc-700";
+        return;
+      }
+      const diff = currentTemp - pastTemp;
+      if (diff >= 0.5) {
+        el.textContent = `↗ +${diff.toFixed(1)}°C`;
+        el.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20";
+      } else if (diff <= -0.5) {
+        el.textContent = `↘ ${diff.toFixed(1)}°C`;
+        el.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-sky-500/10 text-sky-400 border border-sky-500/20";
+      } else {
+        el.textContent = `→ Estável`;
+        el.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-zinc-800 text-zinc-300 border border-zinc-700";
+      }
+    }
+
+    function updateHumTrend(currentHum, pastHum) {
+      const el = $('out-hum-trend');
+      if (currentHum === null || pastHum === null || isNaN(currentHum) || isNaN(pastHum)) {
+        el.textContent = '--';
+        el.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-zinc-800 text-zinc-400 border border-zinc-700";
+        return;
+      }
+      const diff = currentHum - pastHum;
+      if (diff >= 3) {
+        el.textContent = `↗ +${Math.round(diff)}%`;
+        el.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-sky-500/10 text-sky-400 border border-sky-500/20";
+      } else if (diff <= -3) {
+        el.textContent = `↘ ${Math.round(diff)}%`;
+        el.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20";
+      } else {
+        el.textContent = `→ Estável`;
+        el.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-zinc-800 text-zinc-300 border border-zinc-700";
       }
     }
 
@@ -788,6 +832,29 @@
       }
       updatePressureTrend(currentPressureHpa, pastPressureHpa);
 
+      // Tendência da temperatura e humidade exterior (~3h atrás)
+      let pastTempC = null;
+      let bestTempDiff = Infinity;
+      for (const ts of Object.keys(tempList)) {
+        const diff = Math.abs(parseInt(ts, 10) - threeHoursAgoTs);
+        if (diff < bestTempDiff) {
+          bestTempDiff = diff;
+          pastTempC = (parseFloat(tempList[ts]) - 32) * 5 / 9;
+        }
+      }
+      updateTempTrend(currentOutTempC, pastTempC);
+
+      let pastHum = null;
+      let bestHumDiff = Infinity;
+      for (const ts of Object.keys(humList)) {
+        const diff = Math.abs(parseInt(ts, 10) - threeHoursAgoTs);
+        if (diff < bestHumDiff) {
+          bestHumDiff = diff;
+          pastHum = parseFloat(humList[ts]);
+        }
+      }
+      updateHumTrend(currentOutHum, pastHum);
+      
       // Mínima e Máxima de temperatura exterior hoje
       let minDailyTemp = currentOutTempC;
       let maxDailyTemp = currentOutTempC;
@@ -849,6 +916,7 @@
         setStatus('live', 'Ao Vivo');
 
         currentOutTempC = null;
+        currentOutHum = null;
         if (d.outdoor) {
           const tF = parseFloat(d.outdoor.temperature?.value);
           if (!isNaN(tF)) {
@@ -856,6 +924,13 @@
             $('out-temp').textContent = currentOutTempC.toFixed(1);
           } else {
             $('out-temp').textContent = '--';
+          }
+          const humVal = parseFloat(d.outdoor.humidity?.value);
+          if (!isNaN(humVal)) {
+            currentOutHum = humVal;
+            $('out-hum').textContent = `${humVal}%`;
+          } else {
+            $('out-hum').textContent = '--%';
           }
           $('out-hum').textContent = d.outdoor.humidity?.value ? `${d.outdoor.humidity.value}%` : '--%';
           const feelsF = parseFloat(d.outdoor.feels_like?.value);
