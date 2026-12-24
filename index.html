@@ -531,13 +531,13 @@
       }
       const diff = currentTemp - pastTemp;
       if (diff >= 0.5) {
-        el.textContent = `↗ +${diff.toFixed(1)}°C`;
+        el.textContent = `🌡️ ↗ +${diff.toFixed(1)}°C`;
         el.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20";
       } else if (diff <= -0.5) {
-        el.textContent = `↘ ${diff.toFixed(1)}°C`;
+        el.textContent = `🌡️ ↘ ${diff.toFixed(1)}°C`;
         el.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-sky-500/10 text-sky-400 border border-sky-500/20";
       } else {
-        el.textContent = `→ Estável`;
+        el.textContent = `🌡️ → Estável`;
         el.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-zinc-800 text-zinc-300 border border-zinc-700";
       }
     }
@@ -551,13 +551,13 @@
       }
       const diff = currentHum - pastHum;
       if (diff >= 3) {
-        el.textContent = `↗ +${Math.round(diff)}%`;
+        el.textContent = `💧 ↗ +${Math.round(diff)}%`;
         el.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-sky-500/10 text-sky-400 border border-sky-500/20";
       } else if (diff <= -3) {
-        el.textContent = `↘ ${Math.round(diff)}%`;
+        el.textContent = `💧 ↘ ${Math.round(diff)}%`;
         el.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20";
       } else {
-        el.textContent = `→ Estável`;
+        el.textContent = `💧 → Estável`;
         el.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-zinc-800 text-zinc-300 border border-zinc-700";
       }
     }
