@@ -405,6 +405,9 @@
       const sunsetDt = computeDate(false, 90.833);
       const goldenMorningEndDt = computeDate(true, 84);
       const goldenEveningStartDt = computeDate(false, 84);
+      // Blue hour: entre -6° (crepúsculo civil, zénite 96°) e 0° (nascer/pôr do sol)
+      const blueMorningStartDt = computeDate(true, 96);
+      const blueEveningEndDt = computeDate(false, 96);
 
       let dayLength = '--h --m';
       if (sunriseDt && sunsetDt) {
@@ -419,7 +422,9 @@
         sunset: formatTime(sunsetDt),
         dayLength,
         goldenMorningEnd: formatTime(goldenMorningEndDt),
-        goldenEveningStart: formatTime(goldenEveningStartDt)
+        goldenEveningStart: formatTime(goldenEveningStartDt),
+        blueMorningStart: formatTime(blueMorningStartDt),
+        blueEveningEnd: formatTime(blueEveningEndDt)
       };
     }
 
@@ -447,12 +452,23 @@
 
     function updateSunAndMoon() {
       const now = new Date();
-      const { sunrise, sunset, dayLength, goldenMorningEnd, goldenEveningStart } = calcSunTimes(now, STATION_LAT, STATION_LNG);
+      const {
+        sunrise,
+        sunset,
+        dayLength,
+        goldenMorningEnd,
+        goldenEveningStart,
+        blueMorningStart,
+        blueEveningEnd
+      } = calcSunTimes(now, STATION_LAT, STATION_LNG);
+
       $('sunrise-time').textContent = sunrise;
       $('sunset-time').textContent = sunset;
       $('day-length').textContent = dayLength;
       $('golden-morning').textContent = `${sunrise} – ${goldenMorningEnd}`;
       $('golden-evening').textContent = `${goldenEveningStart} – ${sunset}`;
+      $('blue-morning').textContent = `${blueMorningStart} – ${sunrise}`;
+      $('blue-evening').textContent = `${sunset} – ${blueEveningEnd}`;
       $('moon-phase').textContent = getMoonPhase(now);
     }
 
