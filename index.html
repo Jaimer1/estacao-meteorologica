@@ -84,6 +84,7 @@
 <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
     <!-- Cartão Exterior -->
       <div class="card p-5 flex flex-col justify-between">
+        <div>
         <!-- Cabeçalho com tendências -->
         <div class="flex items-center justify-between text-zinc-400 text-xs uppercase tracking-wider gap-2">
           <span>Exterior</span>
@@ -93,8 +94,8 @@
           </div>
         </div>
 
-        <!-- Temperatura principal (centrada verticalmente, alinhada à esquerda) -->
-        <div class="my-auto py-4">
+        <!-- Temperatura principal (alinhada com Vento e Precipitação) -->
+        <div class="mt-3">
           <div class="flex items-baseline gap-1">
             <span id="out-temp" class="text-4xl font-semibold tracking-tight text-white tabular-nums">--.-</span>
             <span class="text-xl text-zinc-400">°C</span>
@@ -141,6 +142,7 @@
           </div>
         </div>
       </div>
+        </div>
       
 
       <!-- Vento com Bússola SVG -->
