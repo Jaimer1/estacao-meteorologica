@@ -104,7 +104,7 @@
           <span>UV: <strong id="uv-index" class="text-zinc-200 font-medium">--</strong></span>
         </div>
 
-        <div class="mt-4 pt-3 border-t border-zinc-800/80 grid grid-cols-3 sm:grid-cols-5 gap-2 text-xs">
+        <div class="mt-4 pt-3 border-t border-zinc-800/80 grid grid-cols-2 sm:grid-cols-3 gap-x-3 gap-y-2.5 text-xs">
           <div>
             <span class="text-zinc-500 block">Humidade</span>
             <span id="out-hum" class="text-zinc-200 font-medium">--%</span>
@@ -121,10 +121,10 @@
             <span class="text-zinc-500 block">Mar</span>
             <span id="sea-temp" class="text-cyan-400 font-medium">--°C</span>
           </div>
-          <div>
+          <div class="col-span-2 sm:col-span-2">
             <span class="text-zinc-500 block">Ondas</span>
-            <span id="wave-height" class="text-sky-400 font-medium">-- m</span>
-            <span id="wave-meta" class="block text-[10px] text-zinc-500">-- s • --</span>
+            <span class="text-sky-400 font-medium"><span id="wave-height">-- m</span></span>
+            <span id="wave-meta" class="ml-1 text-[10px] text-zinc-500">-- s • --</span>
           </div>
         </div>
         </div>
