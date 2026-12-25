@@ -97,7 +97,7 @@
             <span class="text-zinc-400">Mín <span id="out-temp-min" class="text-sky-400 font-medium">--°C</span></span>
           </div>
         </div>
-        <div class="mt-4 pt-3 border-t border-zinc-800/80 grid grid-cols-3 gap-2 text-xs">
+        <div class="mt-4 pt-3 border-t border-zinc-800/80 grid grid-cols-3 sm:grid-cols-5 gap-2 text-xs">
           <div>
             <span class="text-zinc-500 block">Humidade</span>
             <span id="out-hum" class="text-zinc-200 font-medium">--%</span>
@@ -109,6 +109,14 @@
           <div>
             <span class="text-zinc-500 block">Orvalho</span>
             <span id="out-dew" class="text-zinc-200 font-medium">--°C</span>
+          </div>
+          <div>
+            <span class="text-zinc-500 block">Mar</span>
+            <span id="sea-temp" class="text-cyan-400 font-medium">--°C</span>
+          </div>
+          <div>
+            <span class="text-zinc-500 block">Ondas</span>
+            <span id="wave-height" class="text-sky-400 font-medium">-- m</span>
           </div>
         </div>
       </div>
@@ -1164,10 +1172,33 @@
         list.innerHTML = `<div class="col-span-full text-zinc-500">Não foi possível obter os avisos do IPMA de momento.</div>`;
       }
     }
+    async function fetchSeaTemperature() {
+      try {
+        const url = `https://marine-api.open-meteo.com/v1/marine?latitude=${STATION_LAT}&longitude=${STATION_LNG}&current=sea_surface_temperature,wave_height&timezone=Europe%2FLisbon`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+
+        const sst = json?.current?.sea_surface_temperature;
+        $('sea-temp').textContent = (sst !== undefined && sst !== null && !isNaN(sst))
+          ? `${parseFloat(sst).toFixed(1)}°C`
+          : '--°C';
+
+        const wave = json?.current?.wave_height;
+        $('wave-height').textContent = (wave !== undefined && wave !== null && !isNaN(wave))
+          ? `${parseFloat(wave).toFixed(1)} m`
+          : '-- m';
+      } catch (err) {
+        console.error('Erro dados marítimos:', err);
+        $('sea-temp').textContent = '--°C';
+        $('wave-height').textContent = '-- m';
+      }
+    }
     fetchLiveData();
     fetchIpmaWarnings();
     setInterval(fetchLiveData, 5 * 60 * 1000);
     setInterval(fetchIpmaWarnings, 15 * 60 * 1000);
+    setInterval(fetchSeaTemperature, 30 * 60 * 1000);
   </script>
 </body>
 </html>
