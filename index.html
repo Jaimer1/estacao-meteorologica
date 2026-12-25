@@ -237,7 +237,19 @@
         </div>
       </div>
     </section>
-
+      <!-- Avisos Meteorológicos IPMA (Distrito de Coimbra) -->
+    <section class="card p-4 sm:p-5">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2.5">
+          <h2 class="text-sm font-medium text-white">Avisos Meteorológicos IPMA</h2>
+          <span class="text-[11px] text-zinc-500">• Distrito de Coimbra</span>
+        </div>
+        <span id="ipma-badge" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-zinc-800 text-zinc-400 border border-zinc-700">A carregar...</span>
+      </div>
+      <div id="ipma-warnings-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+        <div class="text-zinc-500">A verificar avisos ativos...</div>
+      </div>
+    </section>
     <!-- Linha Secundária: Sensores Dedicados (WH46D & WH57) -->
     <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
       <!-- WH46D: Qualidade do Ar Interior, CO2 e Partículas -->
@@ -1087,9 +1099,75 @@
       updateRangeButtons();
       fetchHistoryOnly();
     });
+    async function fetchIpmaWarnings() {
+      const badge = $('ipma-badge');
+      const list = $('ipma-warnings-list');
 
+      const levelStyles = {
+        green:  { label: 'Sem Avisos', classes: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20', card: 'bg-zinc-900/60 border-zinc-800/60' },
+        yellow: { label: 'Amarelo',    classes: 'bg-amber-500/15 text-amber-300 border-amber-500/30',     card: 'bg-amber-500/10 border-amber-500/30' },
+        orange: { label: 'Laranja',    classes: 'bg-orange-500/15 text-orange-300 border-orange-500/30',   card: 'bg-orange-500/10 border-orange-500/30' },
+        red:    { label: 'Vermelho',   classes: 'bg-red-500/15 text-red-300 border-red-500/30',           card: 'bg-red-500/10 border-red-500/30' }
+      };
+
+      const severityOrder = { red: 3, orange: 2, yellow: 1, green: 0 };
+
+      try {
+        const res = await fetch('https://api.ipma.pt/open-data/forecast/warnings/warnings_www.json');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const warnings = await res.json();
+        const now = new Date();
+
+        // Filtra apenas avisos do distrito de Coimbra (CBR) que estejam ativos ou futuros
+        const active = warnings.filter(w =>
+          w.idAreaAviso === 'CBR' &&
+          w.awarenessLevelID &&
+          w.awarenessLevelID !== 'green' &&
+          new Date(w.endTime) > now
+        );
+
+        if (active.length === 0) {
+          badge.textContent = 'Sem Avisos';
+          badge.className = `px-2.5 py-0.5 rounded-full text-xs font-medium border ${levelStyles.green.classes}`;
+          list.innerHTML = `<div class="col-span-full text-zinc-400">De momento não existem avisos meteorológicos ativos para o distrito de Coimbra.</div>`;
+          return;
+        }
+
+        // Ordena do mais grave para o menos grave
+        active.sort((a, b) => (severityOrder[b.awarenessLevelID] || 0) - (severityOrder[a.awarenessLevelID] || 0));
+
+        const topLevel = levelStyles[active[0].awarenessLevelID] || levelStyles.yellow;
+        badge.textContent = `${active.length} ${active.length === 1 ? 'Aviso Ativo' : 'Avisos Ativos'} (${topLevel.label})`;
+        badge.className = `px-2.5 py-0.5 rounded-full text-xs font-medium border ${topLevel.classes}`;
+
+        const fmtDt = (iso) => new Date(iso).toLocaleString('pt-PT', {
+          day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'
+        });
+
+        list.innerHTML = active.map(w => {
+          const st = levelStyles[w.awarenessLevelID] || levelStyles.yellow;
+          return `
+            <div class="p-3 rounded-xl border ${st.card} space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-medium text-white">${w.awarenessTypeName}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-medium border ${st.classes}">${st.label}</span>
+              </div>
+              <p class="text-[11px] text-zinc-300 leading-relaxed">${w.text || ''}</p>
+              <p class="text-[10px] text-zinc-500 pt-1">De ${fmtDt(w.startTime)} até ${fmtDt(w.endTime)}</p>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        console.error('Erro IPMA:', err);
+        badge.textContent = 'Indisponível';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-medium bg-zinc-800 text-zinc-400 border border-zinc-700';
+        list.innerHTML = `<div class="col-span-full text-zinc-500">Não foi possível obter os avisos do IPMA de momento.</div>`;
+      }
+    }
     fetchLiveData();
+    fetchIpmaWarnings();
     setInterval(fetchLiveData, 5 * 60 * 1000);
+    setInterval(fetchIpmaWarnings, 15 * 60 * 1000);
   </script>
 </body>
 </html>
