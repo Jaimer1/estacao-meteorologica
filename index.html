@@ -121,20 +121,6 @@
               <span id="out-dew" class="text-zinc-200 font-medium">--°C</span>
             </div>
           </div>
-
-          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-zinc-800/50">
-            <div>
-              <span class="text-zinc-500 block">Mar</span>
-              <span id="sea-temp" class="text-cyan-400 font-medium">--°C</span>
-            </div>
-            <div>
-              <span class="text-zinc-500 block">Ondas</span>
-              <div class="flex items-baseline gap-1.5 flex-wrap">
-                <span id="wave-height" class="text-sky-400 font-medium">-- m</span>
-                <span id="wave-meta" class="text-[10px] text-zinc-500">-- s • --</span>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
       
@@ -246,9 +232,22 @@
             <span class="text-zinc-500">Previsão Barométrica</span>
             <span id="zambretti-text" class="text-zinc-200 font-medium text-right">--</span>
           </div>
-          <div class="col-span-2 pt-2 border-t border-zinc-800/60 flex items-center justify-between gap-2 text-xs">
-            <span class="text-zinc-500">Maré (estimada)</span>
-            <span id="tide-status" class="text-cyan-300/90 font-medium text-right">--</span>
+          <div class="col-span-2 pt-2 border-t border-zinc-800/60 space-y-2 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-zinc-500">Maré (estimada)</span>
+              <span id="tide-status" class="text-cyan-300/90 font-medium text-right">--</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <div>
+                <span class="text-zinc-500 block">Água do Mar</span>
+                <span id="sea-temp" class="text-cyan-400 font-medium">--°C</span>
+              </div>
+              <div class="text-right">
+                <span class="text-zinc-500 block">Ondas</span>
+                <span id="wave-height" class="text-sky-400 font-medium">-- m</span>
+                <span id="wave-meta" class="ml-1 text-[10px] text-zinc-500">-- s • --</span>
+              </div>
+            </div>
           </div>
           
           <div class="col-span-2 pt-2 border-t border-zinc-800/60 space-y-1">
