@@ -558,20 +558,26 @@
       const dot = $('sun-progress-dot');
       const label = $('sun-progress-label');
 
+      const dayClasses = 'h-full rounded-full bg-gradient-to-r from-amber-500 via-yellow-400 to-orange-500 transition-all duration-700';
+      const nightClasses = 'h-full rounded-full bg-gradient-to-r from-sky-600 via-indigo-500 to-blue-600 transition-all duration-700';
+
       if (sunriseDt && sunsetDt) {
         const total = sunsetDt.getTime() - sunriseDt.getTime();
         const elapsed = now.getTime() - sunriseDt.getTime();
 
         if (elapsed <= 0) {
+          bar.className = nightClasses;
           bar.style.width = '0%';
           dot.classList.add('hidden');
           label.textContent = 'Antes do nascer';
         } else if (elapsed >= total) {
+          bar.className = nightClasses;
           bar.style.width = '100%';
           dot.classList.add('hidden');
           label.textContent = 'Noite';
         } else {
           const pct = Math.max(0, Math.min(100, (elapsed / total) * 100));
+          bar.className = dayClasses;
           bar.style.width = `${pct.toFixed(1)}%`;
           dot.style.left = `${pct.toFixed(1)}%`;
           dot.classList.remove('hidden');
