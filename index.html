@@ -641,24 +641,7 @@
     }
 
     function updateHumTrend(currentHum, pastHum) {
-      // Máxima e mínima do dia de hoje
-      const todayStr = new Date().toLocaleDateString('pt-PT');
-      let tMax = -Infinity;
-      let tMin = Infinity;
-
-      for (const [ts, valF] of Object.entries(tempList)) {
-        const entryDate = new Date(parseInt(ts, 10) * 1000).toLocaleDateString('pt-PT');
-        if (entryDate === todayStr) {
-          const c = (parseFloat(valF) - 32) * 5 / 9;
-          if (!isNaN(c)) {
-            if (c > tMax) tMax = c;
-            if (c < tMin) tMin = c;
-          }
-        }
-      }
-
-      if ($('out-temp-max')) $('out-temp-max').textContent = tMax !== -Infinity ? `${tMax.toFixed(1)}°C` : '--°C';
-      if ($('out-temp-min')) $('out-temp-min').textContent = tMin !== Infinity ? `${tMin.toFixed(1)}°C` : '--°C';
+      
       
       const el = $('out-hum-trend');
       if (currentHum === null || pastHum === null || isNaN(currentHum) || isNaN(pastHum)) {
@@ -971,6 +954,25 @@
         }
       }
       updateHumTrend(currentOutHum, pastHum);
+
+      // Máxima e mínima do dia de hoje
+      const todayStr = new Date().toLocaleDateString('pt-PT');
+      let tMax = -Infinity;
+      let tMin = Infinity;
+
+      for (const [ts, valF] of Object.entries(tempList)) {
+        const entryDate = new Date(parseInt(ts, 10) * 1000).toLocaleDateString('pt-PT');
+        if (entryDate === todayStr) {
+          const c = (parseFloat(valF) - 32) * 5 / 9;
+          if (!isNaN(c)) {
+            if (c > tMax) tMax = c;
+            if (c < tMin) tMin = c;
+          }
+        }
+      }
+
+      if ($('out-temp-max')) $('out-temp-max').textContent = tMax !== -Infinity ? `${tMax.toFixed(1)}°C` : '--°C';
+      if ($('out-temp-min')) $('out-temp-min').textContent = tMin !== Infinity ? `${tMin.toFixed(1)}°C` : '--°C';
       
       // Mínima e Máxima de temperatura exterior hoje
       let minDailyTemp = currentOutTempC;
