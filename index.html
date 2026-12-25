@@ -71,6 +71,12 @@
         <button id="refresh-btn" title="Atualizar agora" class="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:border-zinc-700 transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+           <span id="refresh-countdown" class="text-[11px] text-zinc-500 tabular-nums hidden sm:inline">Atualiza em 5:00</span>
+        <button id="kiosk-btn" onclick="toggleFullscreen()" title="Ecrã inteiro (Modo Kiosk)" class="p-2 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white hover:border-zinc-700 transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+          </svg>
+        </button>
           </svg>
         </button>
       </div>
@@ -92,11 +98,12 @@
             <span id="out-temp" class="text-4xl font-light tracking-tight text-white">--</span>
             <span class="text-lg text-zinc-400">°C</span>
           </div>
-          <div class="flex flex-col items-end text-xs space-y-0.5 pb-0.5">
-            <span class="text-zinc-400">Máx <span id="out-temp-max" class="text-amber-400 font-medium">--°C</span></span>
-            <span class="text-zinc-400">Mín <span id="out-temp-min" class="text-sky-400 font-medium">--°C</span></span>
-          </div>
+          <div class="mt-2 flex items-center gap-3 text-[11px] text-zinc-500">
+          <span>Máx: <strong id="out-temp-max" class="text-amber-400/90 font-medium">--°C</strong></span>
+          <span>Mín: <strong id="out-temp-min" class="text-sky-400/90 font-medium">--°C</strong></span>
+          <span>UV: <strong id="uv-index" class="text-zinc-200 font-medium">--</strong></span>
         </div>
+
         <div class="mt-4 pt-3 border-t border-zinc-800/80 grid grid-cols-3 sm:grid-cols-5 gap-2 text-xs">
           <div>
             <span class="text-zinc-500 block">Humidade</span>
@@ -117,7 +124,9 @@
           <div>
             <span class="text-zinc-500 block">Ondas</span>
             <span id="wave-height" class="text-sky-400 font-medium">-- m</span>
+            <span id="wave-meta" class="block text-[10px] text-zinc-500">-- s • --</span>
           </div>
+        </div>
         </div>
       </div>
 
@@ -134,7 +143,11 @@
               <span class="text-sm text-zinc-400">km/h</span>
             </div>
             <p class="text-xs text-zinc-400 mt-1">Rajada: <span id="wind-gust" class="text-zinc-200 font-medium">-- km/h</span></p>
+            <div class="mt-2 text-[11px] text-zinc-500">
+          Rajada máx. hoje: <strong id="wind-gust-max" class="text-zinc-300 font-medium">-- km/h</strong>
+        </div>
           </div>
+          
           <div class="relative w-16 h-16 flex items-center justify-center rounded-full border border-zinc-800 bg-zinc-900/60">
             <span class="absolute top-0.5 text-[8px] text-zinc-500">N</span>
             <span class="absolute bottom-0.5 text-[8px] text-zinc-500">S</span>
@@ -208,6 +221,7 @@
             <span class="text-zinc-500">Duração do Dia</span>
             <span id="day-length" class="text-zinc-200 font-medium">--h --m</span>
           </div>
+          
           <div class="col-span-2 pt-1">
             <div class="flex items-center justify-between text-[10px] text-zinc-500 mb-1.5">
               <span>Progresso Solar</span>
@@ -218,6 +232,16 @@
               <span id="sun-progress-dot" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-amber-300 ring-2 ring-zinc-950 shadow-[0_0_8px_rgba(252,211,77,0.85)] transition-all duration-700 hidden" style="left: 0%"></span>
             </div>
           </div>
+
+          <div class="col-span-2 pt-2 border-t border-zinc-800/60 flex items-center justify-between gap-2 text-xs">
+            <span class="text-zinc-500">Previsão Barométrica</span>
+            <span id="zambretti-text" class="text-zinc-200 font-medium text-right">--</span>
+          </div>
+          <div class="col-span-2 pt-2 border-t border-zinc-800/60 flex items-center justify-between gap-2 text-xs">
+            <span class="text-zinc-500">Maré (estimada)</span>
+            <span id="tide-status" class="text-cyan-300/90 font-medium text-right">--</span>
+          </div>
+          
           <div class="col-span-2 pt-2 border-t border-zinc-800/60 space-y-1">
             <div class="flex items-center justify-between">
               <span class="text-zinc-500">Golden Hour (Manhã)</span>
@@ -582,6 +606,7 @@
         return;
       }
       const diff = currentHpa - pastHpa;
+      updateZambretti(currentHpa, diff);
       if (diff >= 1.0) {
         el.textContent = `↗ A subir (+${diff.toFixed(1)})`;
         el.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 normal-case tracking-normal";
@@ -615,6 +640,25 @@
     }
 
     function updateHumTrend(currentHum, pastHum) {
+      // Máxima e mínima do dia de hoje
+      const todayStr = new Date().toLocaleDateString('pt-PT');
+      let tMax = -Infinity;
+      let tMin = Infinity;
+
+      for (const [ts, valF] of Object.entries(tempList)) {
+        const entryDate = new Date(parseInt(ts, 10) * 1000).toLocaleDateString('pt-PT');
+        if (entryDate === todayStr) {
+          const c = (parseFloat(valF) - 32) * 5 / 9;
+          if (!isNaN(c)) {
+            if (c > tMax) tMax = c;
+            if (c < tMin) tMin = c;
+          }
+        }
+      }
+
+      if ($('out-temp-max')) $('out-temp-max').textContent = tMax !== -Infinity ? `${tMax.toFixed(1)}°C` : '--°C';
+      if ($('out-temp-min')) $('out-temp-min').textContent = tMin !== Infinity ? `${tMin.toFixed(1)}°C` : '--°C';
+      
       const el = $('out-hum-trend');
       if (currentHum === null || pastHum === null || isNaN(currentHum) || isNaN(pastHum)) {
         el.textContent = '--';
@@ -1174,7 +1218,7 @@
     }
     async function fetchSeaTemperature() {
       try {
-        const url = `https://marine-api.open-meteo.com/v1/marine?latitude=${STATION_LAT}&longitude=${STATION_LNG}&current=sea_surface_temperature,wave_height&timezone=Europe%2FLisbon`;
+        const url = `https://marine-api.open-meteo.com/v1/marine?latitude=${STATION_LAT}&longitude=${STATION_LNG}&current=sea_surface_temperature,wave_height,wave_period,wave_direction&timezone=Europe%2FLisbon`;
         const res = await fetch(url);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json();
@@ -1188,17 +1232,148 @@
         $('wave-height').textContent = (wave !== undefined && wave !== null && !isNaN(wave))
           ? `${parseFloat(wave).toFixed(1)} m`
           : '-- m';
+
+        const period = json?.current?.wave_period;
+        const dir = json?.current?.wave_direction;
+        const pTxt = (period !== undefined && !isNaN(period)) ? `${parseFloat(period).toFixed(0)} s` : '-- s';
+        const dTxt = (dir !== undefined && !isNaN(dir)) ? degToCompass(parseFloat(dir)) : '--';
+        if ($('wave-meta')) $('wave-meta').textContent = `${pTxt} • ${dTxt}`;
       } catch (err) {
         console.error('Erro dados marítimos:', err);
         $('sea-temp').textContent = '--°C';
         $('wave-height').textContent = '-- m';
+        if ($('wave-meta')) $('wave-meta').textContent = '-- s • --';
       }
     }
+
+    // === 2. Contador Regressivo (5 min) ===
+    let countdownSec = 5 * 60;
+    function startRefreshCountdown() {
+      const el = $('refresh-countdown');
+      setInterval(() => {
+        countdownSec = countdownSec > 0 ? countdownSec - 1 : 5 * 60;
+        const m = Math.floor(countdownSec / 60);
+        const s = String(countdownSec % 60).padStart(2, '0');
+        if (el) el.textContent = `Atualiza em ${m}:${s}`;
+      }, 1000);
+    }
+
+    // === 3. Direção cardinal em graus ===
+    function degToCompass(deg) {
+      if (deg === null || deg === undefined || isNaN(deg)) return '--';
+      const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
+      return dirs[Math.round(deg / 45) % 8];
+    }
+
+    // === 4. Previsão Barométrica (Zambretti simplificado) ===
+    function updateZambretti(pressureHpa, trendDiffHpa) {
+      const el = $('zambretti-text');
+      if (!el || pressureHpa === null || isNaN(pressureHpa)) {
+        if (el) el.textContent = '--';
+        return;
+      }
+      if (trendDiffHpa <= -1.6) {
+        el.textContent = pressureHpa < 1005 ? 'Chuva provável em breve' : 'Tempo a agravar';
+        el.className = 'text-amber-400 font-medium text-right';
+      } else if (trendDiffHpa >= 1.6) {
+        el.textContent = pressureHpa > 1018 ? 'Bom tempo firme' : 'A melhorar rapidamente';
+        el.className = 'text-emerald-400 font-medium text-right';
+      } else {
+        if (pressureHpa >= 1022) el.textContent = 'Estável e seco';
+        else if (pressureHpa >= 1012) el.textContent = 'Variável / nublado';
+        else el.textContent = 'Instável / aguaceiros';
+        el.className = 'text-zinc-200 font-medium text-right';
+      }
+    }
+
+    // === 5. Estimativa de Maré (ciclo lunar M2 ~12h25m para Figueira da Foz) ===
+    function updateTideEstimate() {
+      const el = $('tide-status');
+      if (!el) return;
+      const now = new Date();
+      // Período semidiurno principal M2: 12.4206 horas
+      const refMs = Date.UTC(2026, 0, 1, 2, 15, 0);
+      const periodMs = 12.4206 * 3600 * 1000;
+      const phase = (((now.getTime() - refMs) % periodMs) + periodMs) % periodMs;
+      const frac = phase / periodMs;
+
+      const isRising = frac < 0.5;
+      const nextMs = isRising
+        ? now.getTime() + (0.5 - frac) * periodMs
+        : now.getTime() + (1.0 - frac) * periodMs;
+
+      const nextTime = new Date(nextMs).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+      el.textContent = isRising
+        ? `A encher • Preia-mar ~${nextTime}`
+        : `A vazar • Baixa-mar ~${nextTime}`;
+    }
+
+    // === 6. Badge Visual de Qualidade do Ar (WH46D: CO₂ & PM2.5) ===
+    function updateAirQualityBadge(co2Ppm, pm25) {
+      const el = $('air-quality-badge');
+      if (!el) return;
+      const c = parseFloat(co2Ppm);
+      const p = parseFloat(pm25);
+
+      if ((!isNaN(c) && c >= 1200) || (!isNaN(p) && p >= 25)) {
+        el.textContent = 'Ventilar';
+        el.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-red-500/15 text-red-300 border border-red-500/30';
+      } else if ((!isNaN(c) && c >= 800) || (!isNaN(p) && p >= 12)) {
+        el.textContent = 'Moderado';
+        el.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30';
+      } else if (!isNaN(c) || !isNaN(p)) {
+        el.textContent = 'Ótimo';
+        el.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20';
+      } else {
+        el.textContent = '--';
+        el.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-zinc-800 text-zinc-400 border border-zinc-700';
+      }
+      updateAirQualityBadge(co2Ppm, pm25);
+    }
+
+    // === 7. Índice UV (Open-Meteo Forecast API) ===
+    async function fetchUvIndex() {
+      const el = $('uv-index');
+      if (!el) return;
+      try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${STATION_LAT}&longitude=${STATION_LNG}&current=uv_index&timezone=Europe%2FLisbon`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        const uv = json?.current?.uv_index;
+        if (uv !== undefined && uv !== null && !isNaN(uv)) {
+          const val = parseFloat(uv);
+          el.textContent = val.toFixed(1);
+          el.className = val >= 6
+            ? 'text-orange-400 font-medium'
+            : val >= 3
+              ? 'text-amber-300 font-medium'
+              : 'text-emerald-400 font-medium';
+        } else {
+          el.textContent = '--';
+        }
+      } catch (err) {
+        console.error('Erro UV:', err);
+        el.textContent = '--';
+      }
+    }
+
+    
     fetchLiveData();
     fetchIpmaWarnings();
-    setInterval(fetchLiveData, 5 * 60 * 1000);
+    fetchSeaTemperature();
+    fetchUvIndex();
+    updateTideEstimate();
+    startRefreshCountdown();
+
+    setInterval(() => {
+      fetchLiveData();
+      countdownSec = 5 * 60;
+    }, 5 * 60 * 1000);
     setInterval(fetchIpmaWarnings, 15 * 60 * 1000);
     setInterval(fetchSeaTemperature, 30 * 60 * 1000);
+    setInterval(fetchUvIndex, 30 * 60 * 1000);
+    setInterval(updateTideEstimate, 5 * 60 * 1000);
   </script>
 </body>
 </html>
