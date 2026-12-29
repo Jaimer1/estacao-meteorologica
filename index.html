@@ -122,6 +122,14 @@
             </div>
           </div>
         </div>
+        <div class="mt-3 pt-2.5 border-t border-zinc-800/50 flex items-center justify-between text-[11px] text-zinc-500">
+          <span>Amanhã</span>
+          <span class="tabular-nums">
+            <strong id="fc-temp-min" class="text-sky-400/90 font-medium">--°</strong>
+            <span class="text-zinc-600 mx-1">/</span>
+            <strong id="fc-temp-max" class="text-amber-400/90 font-medium">--°C</strong>
+          </span>
+        </div>
       </div>
       
 
@@ -157,6 +165,13 @@
           <span class="text-zinc-500">Rajada Máx. Dia</span>
           <span id="wind-max-daily" class="text-zinc-200 font-medium">-- km/h</span>
         </div>
+        <div class="mt-2 pt-2 border-t border-zinc-800/50 flex items-center justify-between text-[11px] text-zinc-500">
+          <span>Amanhã</span>
+          <span class="tabular-nums">
+            <strong id="fc-wind-max" class="text-zinc-200 font-medium">-- km/h</strong>
+            <span id="fc-wind-dir" class="text-zinc-500 ml-1">• --</span>
+          </span>
+        </div>
       </div>
 
       <!-- Precipitação -->
@@ -182,6 +197,13 @@
             <span class="text-zinc-500 block">Mês</span>
             <span id="rain-monthly" class="text-zinc-200 font-medium">-- mm</span>
           </div>
+        </div>
+        <div class="mt-3 pt-2.5 border-t border-zinc-800/50 flex items-center justify-between text-[11px] text-zinc-500">
+          <span>Amanhã</span>
+          <span class="tabular-nums">
+            <strong id="fc-rain-sum" class="text-sky-400/90 font-medium">-- mm</strong>
+            <span id="fc-rain-prob" class="text-zinc-400 ml-1">(--%)</span>
+          </span>
         </div>
       </div>
 
@@ -1364,27 +1386,49 @@
     // === 7. Índice UV (Open-Meteo Forecast API) ===
     async function fetchUvIndex() {
       const el = $('uv-index');
-      if (!el) return;
       try {
-        const url = `https://api.open-meteo.com/v1/forecast?latitude=${STATION_LAT}&longitude=${STATION_LNG}&current=uv_index&timezone=Europe%2FLisbon`;
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${STATION_LAT}&longitude=${STATION_LNG}&current=uv_index&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,wind_direction_10m_dominant&forecast_days=2&timezone=Europe%2FLisbon`;
         const res = await fetch(url);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json();
+
+        // Índice UV atual
         const uv = json?.current?.uv_index;
-        if (uv !== undefined && uv !== null && !isNaN(uv)) {
-          const val = parseFloat(uv);
-          el.textContent = val.toFixed(1);
-          el.className = val >= 6
-            ? 'text-orange-400 font-medium'
-            : val >= 3
-              ? 'text-amber-300 font-medium'
-              : 'text-emerald-400 font-medium';
-        } else {
-          el.textContent = '--';
+        if (el) {
+          if (uv !== undefined && uv !== null && !isNaN(uv)) {
+            const val = parseFloat(uv);
+            el.textContent = val.toFixed(1);
+            el.className = val >= 6
+              ? 'text-orange-400 font-medium'
+              : val >= 3
+                ? 'text-amber-300 font-medium'
+                : 'text-emerald-400 font-medium';
+          } else {
+            el.textContent = '--';
+          }
+        }
+
+        // Previsão de amanhã (índice 1 = dia seguinte; índice 0 = hoje)
+        const d = json?.daily;
+        if (d) {
+          const tMin = d.temperature_2m_min?.[1];
+          const tMax = d.temperature_2m_max?.[1];
+          if ($('fc-temp-min')) $('fc-temp-min').textContent = (tMin !== undefined && !isNaN(tMin)) ? `${Math.round(tMin)}°` : '--°';
+          if ($('fc-temp-max')) $('fc-temp-max').textContent = (tMax !== undefined && !isNaN(tMax)) ? `${Math.round(tMax)}°C` : '--°C';
+
+          const wMax = d.wind_speed_10m_max?.[1];
+          const wDir = d.wind_direction_10m_dominant?.[1];
+          if ($('fc-wind-max')) $('fc-wind-max').textContent = (wMax !== undefined && !isNaN(wMax)) ? `${Math.round(wMax)} km/h` : '-- km/h';
+          if ($('fc-wind-dir')) $('fc-wind-dir').textContent = (wDir !== undefined && !isNaN(wDir)) ? `• ${degToCompass(parseFloat(wDir))}` : '• --';
+
+          const rSum = d.precipitation_sum?.[1];
+          const rProb = d.precipitation_probability_max?.[1];
+          if ($('fc-rain-sum')) $('fc-rain-sum').textContent = (rSum !== undefined && !isNaN(rSum)) ? `${parseFloat(rSum).toFixed(1)} mm` : '-- mm';
+          if ($('fc-rain-prob')) $('fc-rain-prob').textContent = (rProb !== undefined && !isNaN(rProb)) ? `(${Math.round(rProb)}%)` : '(--%)';
         }
       } catch (err) {
-        console.error('Erro UV:', err);
-        el.textContent = '--';
+        console.error('Erro UV/Previsão:', err);
+        if (el) el.textContent = '--';
       }
     }
 
