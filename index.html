@@ -1201,8 +1201,12 @@
           return;
         }
 
-        // Ordena do mais grave para o menos grave
-        active.sort((a, b) => (severityOrder[b.awarenessLevelID] || 0) - (severityOrder[a.awarenessLevelID] || 0));
+        // Ordena cronologicamente: começa primeiro; se empatar, acaba primeiro
+        active.sort((a, b) => {
+          const startDiff = new Date(a.startTime) - new Date(b.startTime);
+          if (startDiff !== 0) return startDiff;
+          return new Date(a.endTime) - new Date(b.endTime);
+        });
 
         const topLevel = levelStyles[active[0].awarenessLevelID] || levelStyles.yellow;
         badge.textContent = `${active.length} ${active.length === 1 ? 'Aviso Ativo' : 'Avisos Ativos'} (${topLevel.label})`;
