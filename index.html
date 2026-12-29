@@ -1036,7 +1036,9 @@
           if (!isNaN(g) && g > maxDailyGust) maxDailyGust = g;
         }
       }
-      $('wind-max-daily').textContent = maxDailyGust > 0 ? `${maxDailyGust.toFixed(1)} km/h` : '-- km/h';
+      const gustMaxText = maxDailyGust > 0 ? `${maxDailyGust.toFixed(1)} km/h` : '-- km/h';
+      if ($('wind-gust-max')) $('wind-gust-max').textContent = gustMaxText;
+      if ($('wind-max-daily')) $('wind-max-daily').textContent = gustMaxText;
 
       const labels = timestamps.map(ts => {
         const dt = new Date(parseInt(ts, 10) * 1000);
